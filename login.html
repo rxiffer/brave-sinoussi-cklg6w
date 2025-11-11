@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1c202b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <title>Edit Your Details</title>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@700&display=swap");
+
+      @font-face {
+        font-family: "tt norms pro regular";
+        src: url("./tt-norms-pro-regular.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "TT Norms Pro Serif DemiBold";
+        src: url("./TT Norms Pro Serif Trial DemiBold.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      html,
+      body {
+        scroll-behavior: smooth;
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        background-color: #1c202b;
+        font-family: "Inter", sans-serif;
+        color: white;
+        overflow-x: hidden;
+      }
+
+      /* ✅ Main background area */
+      .page-content {
+        background-image: url("./back.png");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        overflow: visible;
+      }
+
+      /* HEADER */
+      .app-header {
+        padding: calc(env(safe-area-inset-top) + 28px) 20px 0;
+        position: relative;
+        z-index: 10;
+      }
+
+      .back-button-wrapper {
+        position: absolute;
+        top: calc(env(safe-area-inset-top) + 20px);
+        left: calc(env(safe-area-inset-left) + 20px);
+        width: 45px;
+        height: 45px;
+        background-color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 20;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s ease;
+      }
+
+      .back-button-wrapper:active {
+        transform: scale(0.95);
+      }
+
+      .back-button-wrapper svg {
+        width: 25px;
+        height: 25px;
+        stroke: #0e121a;
+        stroke-width: 2.5;
+      }
+
+      .app-header h1 {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 25px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0;
+        margin-left: calc(env(safe-area-inset-left) + 6px);
+        padding-top: 60px;
+      }
+
+      /* ✅ Loading overlay + spinner */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.3s ease;
+}
+
+.spinner {
+  width: 60px;
+  height: 60px;
+  border: 5px solid transparent;
+  border-top-color: #57e0a5;
+  border-right-color: #57e0a5;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ✅ Modal */
+.custom-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.custom-modal.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.custom-modal-content {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px 25px 24px;
+  width: 85%;
+  max-width: 280px;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+  text-align: left;
+  font-family: "Inter", sans-serif;
+}
+
+.custom-modal-content h2 {
+  margin: 0 0 12px;
+  color: #0e121a;
+  font-size: 18px;
+  font-weight: 700;
+  font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+}
+
+.custom-modal-content p {
+  color: #7a7a78;
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 0 0 26px;
+}
+
+.custom-modal-content button {
+  display: block;
+  width: 100%;
+  background: #0e121a;
+  color: white;
+  border: none;
+  border-radius: 9999px;
+  padding: 14px 0;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+      .header-underline {
+        display: block;
+        width: 200px;
+        height: auto;
+        margin-top: 10px;
+        margin-left: calc(env(safe-area-inset-left) + 8px);
+      }
+
+      .header-subtext {
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        font-size: 15px;
+        font-weight: 400;
+        color: rgba(255, 255, 255, 0.8);
+        margin-top: 5px;
+        margin-left: calc(env(safe-area-inset-left) + 8px);
+        line-height: 1.4;
+        max-width: 90%;
+      }
+
+      /* FORM CARD */
+      .form-card {
+        background: #ffffff;
+        color: #242425;
+        margin: 10px 20px;
+        border-radius: 20px;
+        padding: 25px 20px 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        box-sizing: border-box;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      input,
+      select {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 14px;
+        border: 1.5px solid #34345a;
+        border-radius: 12px;
+        font-size: 16px;
+        font-family: "Inter", sans-serif;
+        color: #0e121a;
+        outline: none;
+        background: transparent;
+      }
+
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        font-family: "Inter", sans-serif;
+      }
+
+      .title-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .title-btn {
+        flex: 1;
+        border: 1.5px solid #34345a;
+        border-radius: 9999px;
+        background: transparent;
+        color: #0e121a;
+        font-size: 15px;
+        font-weight: 500;
+        padding: 10px 0;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .title-btn.active {
+        background-color: #34345a;
+        color: #ffffff;
+      }
+
+      .address-box {
+        background-color: #cfd4ff;
+        border-radius: 14px;
+        padding: 18px;
+        margin-top: 8px;
+        box-sizing: border-box;
+      }
+
+      .address-box strong {
+        display: block;
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 3px;
+      }
+
+      .address-box p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.4;
+      }
+
+      .policy-card {
+  flex-shrink: 0;
+  background: rgba(27, 32, 41, 0.85);
+  border-radius: 18px;
+  padding: 20px 20px 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+  position: relative;
+  height: 405px;
+  overflow: hidden;
+  border: none;
+
+  /* ✅ Align perfectly with header */
+  margin-top: 12px;
+  margin-left: calc(env(safe-area-inset-left) + 20px);
+  margin-right: calc(env(safe-area-inset-right) + 20px);
+  width: auto; /* let left/right margins define width */
+}
+
+
+      .edit-btn {
+        margin-top: 12px;
+        border: 1.5px solid #0e121a;
+        border-radius: 9999px;
+        background: #ffffff;
+        font-size: 15px;
+        padding: 10px 0;
+        width: 100%;
+        color: #000000;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .edit-btn:active {
+        transform: scale(0.97);
+      }
+
+      /* SAVE BUTTON */
+      .save-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: calc(100% - 40px);
+        margin: 20px auto calc(env(safe-area-inset-bottom) + 40px);
+        background-color: #91eaa2;
+        border: 2px solid #c0f7cd;
+        border-radius: 9999px;
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #0e121a;
+        padding: 6px 18px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        transition: all 0.25s ease;
+      }
+
+      .save-btn svg {
+        width: 18px;
+        height: 18px;
+        stroke: #0e121a;
+        stroke-width: 2;
+        background: none;
+        border: 2px solid #0e121a;
+        border-radius: 50%;
+        padding: 3px;
+        box-sizing: content-box;
+      }
+
+      /* ✅ Filler at the very bottom (after background ends) */
+      
+
+      /* Email label */
+.email-label {
+  display: block;
+  font-family: "TT Norms Pro Serif DemiBold", sans-serif;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.65);
+  margin-bottom: 8px;
+}
+
+/* Email input */
+.email-input {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  background-color: #ffffff;
+  color: #0e121a;
+  font-size: 17px;
+  font-family: "tt norms pro regular", sans-serif;
+  outline: none;
+  box-sizing: border-box;
+  margin-bottom: 18px;
+  transition: border-color 0.25s ease;
+}
+
+/* Light grey placeholder */
+.email-input::placeholder {
+  color: rgba(0, 0, 0, 0.45);
+  transition: opacity 0.2s ease;
+}
+
+/* Fade placeholder away when focused */
+.email-input:focus::placeholder {
+  opacity: 0;
+}
+
+
+
+
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.8);
+  font-family: "tt norms pro regular", sans-serif;
+  font-size: 14px;
+  margin: 25px 0 20px;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.divider:not(:empty)::before {
+  margin-right: 0.75em;
+}
+
+.divider:not(:empty)::after {
+  margin-left: 0.75em;
+}
+
+.apple-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  background: #ffffff;
+  color: #000000;
+  font-family: "tt norms pro regular", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 9999px;
+  padding: 14px 0;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.apple-btn img {
+  width: 20px;
+  height: 20px;
+}
+
+.apple-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+
+.pass-input {
+  width: 100%;
+  padding: 14px; /* keeps the same left/right padding as before */
+  border: none;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  background-color: #ffffff;
+  color: #0e121a;
+  font-size: 17px;
+  font-family: "tt norms pro regular", sans-serif;
+  outline: none;
+  box-sizing: border-box;
+  margin-bottom: 18px;
+  transition: border-color 0.25s ease;
+}
+
+/* Light grey placeholder */
+.pass-input::placeholder {
+  color: rgba(0, 0, 0, 0.45);
+  transition: opacity 0.2s ease;
+}
+
+/* Hide placeholder when focused */
+.pass-input:focus::placeholder {
+  opacity: 0;
+}
+
+
+
+
+
+.forgot-password {
+  display: block;
+  text-align: right;
+  font-family: "tt norms pro regular", sans-serif;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  margin-top: 10px;
+  margin-right: 2px;
+  transition: opacity 0.2s ease;
+}
+
+.forgot-password:hover {
+  opacity: 0.75;
+}
+.existing-quote {
+  text-align: center;
+  font-family: "tt norms pro regular", sans-serif;
+  font-size: 14px;
+  color: #6fed9b
+  margin-top: 15px;
+  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.existing-quote .arrow {
+  font-size: 10px;
+  font-weight: 600;
+  color: #6fed9b
+  transform: translateY(1px);
+}
+
+
+
+/* Reset Password button */
+.reset-btn {
+  width: 100%;
+  background-color: #6fed9b;
+  border: 2px solid #b1f9cb;
+  border-radius: 9999px;
+  padding: 5px 0;
+  color: #0e121a;
+  font-family: "TT Norms Pro Serif DemiBold", serif;
+  font-size: 17px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: all 0.25s ease;
+}
+
+.reset-btn:hover {
+  background-color: #78f1a3;
+}
+
+.reset-btn:active {
+  transform: scale(0.98);
+}
+
+
+      * {
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="page-content">
+      <header class="app-header">
+        <div class="back-button-wrapper" onclick="window.location.href='login.html'">
+            <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+            />
+          </svg>
+        </div>
+        <h1>Be on your way</h1>
+        <img src="./underline.png" alt="underline" class="header-underline" />
+
+        <p class="header-subtext">
+          Enter your details, or sign in with Apple or Google, below.
+        </p>
+      </header>
+
+      <!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay" style="display: none;">
+    <div class="spinner"></div>
+  </div>
+  
+  <!-- Modal -->
+  <div class="custom-modal" id="resetModal">
+    <div class="custom-modal-content">
+      <h2>Email sent!</h2>
+      <p>
+        We’ve sent a link to your email address to reset your password. Please check your inbox.
+      </p>
+      <button id="closeModalBtn">OK</button>
+    </div>
+  </div>
+  
+
+      <div class="policy-card">
+        <label class="email-label">Email</label>
+        <input
+        type="email"
+        class="email-input"
+        placeholder="Enter your email"
+      />
+      
+
+        <label class="pass-label">Password</label>
+        <input
+  type="password"
+  class="pass-input"
+  placeholder="Enter your password"
+/>
+
+
+      
+        <button class="reset-btn">Sign In</button>
+      
+        <a href="#" class="forgot-password">Forgot your password?</a>
+
+        <div class="divider">OR</div>
+
+        <button class="apple-btn">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg"
+              alt="Apple"
+            />
+            Sign in with Apple
+          </button>
+          
+          <p class="existing-quote">
+            Have an existing Quote or Policy <span class="arrow">&gt;</span>
+          </p>
+          
+    
+    </div>
+      
+
+      
+
+    <!-- ✅ Bottom dark filler section -->
+    <div class="bottom-filler"></div>
+  
+
+    
+    <script>
+        document.querySelector(".reset-btn").addEventListener("click", async (e) => {
+          e.preventDefault();
+      
+          const email = document.querySelector(".email-input").value.trim();
+          const password = document.querySelector(".pass-input").value.trim();
+      
+          if (!email || !password) {
+            alert("Please enter both email and password.");
+            return;
+          }
+      
+          try {
+            const response = await fetch(
+              "https://1d0cf516-6a38-4527-bb18-b29b45f00f62-00-2xuphp101uzwx.spock.replit.dev/refresh",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password }),
+              }
+            );
+      
+            const result = await response.json();
+      
+            if (result.success) {
+              console.log("Login successful:", result.user);
+      
+              // ✅ Extract first name from full_name
+              const fullName = result.user.full_name || "";
+              const firstName = fullName.split(" ")[0] || "User";
+              localStorage.setItem("user", JSON.stringify(result.user));
+
+              // ✅ Save first name in localStorage
+              localStorage.setItem("firstName", firstName);
+              localStorage.setItem("full_name", fullName);
+              localStorage.setItem("token", result.user.token);
+
+              
+
+      
+              // ✅ Save formatted vehicle registration (no spaces)
+              if (result.user.vehicle_reg) {
+  const formattedReg = result.user.vehicle_reg.replace(/\s+/g, "");
+  localStorage.setItem("vehicleReg", formattedReg);
+}
+
+// ✅ Save start_time if present
+if (result.user.start_time) {
+  localStorage.setItem("start_time", result.user.start_time);
+}
+
+// ✅ Save end_time if present
+if (result.user.end_time) {
+  localStorage.setItem("end_time", result.user.end_time);
+}
+
+if (result.user.duration) {
+  localStorage.setItem("duration", result.user.duration);
+}
+
+if (result.user.car) {
+  localStorage.setItem("car", result.user.car);
+}
+
+if (result.user.make) {
+  localStorage.setItem("make", result.user.make);
+}
+
+if (result.user.premium) {
+  localStorage.setItem("premium", result.user.premium);
+}
+
+if (result.user.email) {
+  localStorage.setItem("email", result.user.email);
+}
+
+if (result.user.phone) {
+  localStorage.setItem("phone", result.user.phone);
+}
+
+if (result.user.dob) {
+  localStorage.setItem("dob", result.user.dob);
+}
+
+if (result.user.address) {
+  localStorage.setItem("address", result.user.address);
+}
+
+if (result.user.policy_number) {
+  localStorage.setItem("policy_number", result.user.policy_number);
+}
+
+if (result.user.city) {
+  localStorage.setItem("city", result.user.city);
+}
+if (result.user.postcode) {
+  localStorage.setItem("postcode", result.user.postcode);
+
+
+}
+
+if (result.user.occupation) {
+  localStorage.setItem("occupation", result.user.occupation);
+}
+              // ✅ Redirect to main page
+              window.location.href = "index.html";
+            } else {
+              alert(result.message || "Invalid login credentials.");
+            }
+          } catch (error) {
+            console.error("Error logging in:", error);
+            alert("There was a problem connecting to the server.");
+          }
+        });
+      </script>
+      
+      
+      
+
+
+</body>
+</html>

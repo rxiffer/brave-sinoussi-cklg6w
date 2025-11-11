@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1c202b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <title>Edit Your Details</title>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@700&display=swap");
+
+      @font-face {
+        font-family: "tt norms pro regular";
+        src: url("./tt-norms-pro-regular.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "TT Norms Pro Serif DemiBold";
+        src: url("./TT Norms Pro Serif Trial DemiBold.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      html,
+      body {
+        scroll-behavior: smooth;
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        background-color: #1c202b;
+        font-family: "Inter", sans-serif;
+        color: white;
+        overflow-x: hidden;
+      }
+
+      /* ✅ Main background area */
+      .page-content {
+        background-image: url("./back.png");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        overflow: visible;
+      }
+
+      /* HEADER */
+      .app-header {
+        padding: calc(env(safe-area-inset-top) + 28px) 20px 0;
+        position: relative;
+        z-index: 10;
+      }
+
+      .back-button-wrapper {
+        position: absolute;
+        top: calc(env(safe-area-inset-top) + 20px);
+        left: calc(env(safe-area-inset-left) + 20px);
+        width: 45px;
+        height: 45px;
+        background-color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 20;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s ease;
+      }
+
+      .back-button-wrapper:active {
+        transform: scale(0.95);
+      }
+
+      .back-button-wrapper svg {
+        width: 25px;
+        height: 25px;
+        stroke: #0e121a;
+        stroke-width: 2.5;
+      }
+
+      .app-header h1 {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 25px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0;
+        margin-left: calc(env(safe-area-inset-left) + 6px);
+        padding-top: 60px;
+      }
+
+      .header-underline {
+        display: block;
+        width: 200px;
+        height: auto;
+        margin-top: 10px;
+        margin-left: calc(env(safe-area-inset-left) + 8px);
+      }
+
+      .header-subtext {
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        font-size: 15px;
+        font-weight: 400;
+        color: rgba(255, 255, 255, 0.8);
+        margin-top: 5px;
+        margin-left: calc(env(safe-area-inset-left) + 8px);
+        line-height: 1.4;
+        max-width: 90%;
+      }
+
+      /* FORM CARD */
+      .form-card {
+        background: #ffffff;
+        color: #242425;
+        margin: 10px 20px;
+        border-radius: 20px;
+        padding: 25px 20px 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        box-sizing: border-box;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      input,
+      select {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 14px;
+        border: 1.5px solid #34345a;
+        border-radius: 12px;
+        font-size: 16px;
+        font-family: "Inter", sans-serif;
+        color: #0e121a;
+        outline: none;
+        background: transparent;
+      }
+
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        font-family: "Inter", sans-serif;
+      }
+
+      .title-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .title-btn {
+        flex: 1;
+        border: 1.5px solid #34345a;
+        border-radius: 9999px;
+        background: transparent;
+        color: #0e121a;
+        font-size: 15px;
+        font-weight: 500;
+        padding: 10px 0;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .title-btn.active {
+        background-color: #34345a;
+        color: #ffffff;
+      }
+
+      .address-box {
+        background-color: #cfd4ff;
+        border-radius: 14px;
+        padding: 18px;
+        margin-top: 8px;
+        box-sizing: border-box;
+      }
+
+      .address-box strong {
+        display: block;
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 3px;
+      }
+
+      .address-box p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.4;
+      }
+
+      .edit-btn {
+        margin-top: 12px;
+        border: 1.5px solid #0e121a;
+        border-radius: 9999px;
+        background: #ffffff;
+        font-size: 15px;
+        padding: 10px 0;
+        width: 100%;
+        color: #000000;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .edit-btn:active {
+        transform: scale(0.97);
+      }
+
+      /* SAVE BUTTON */
+      .save-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: calc(100% - 40px);
+        margin: 20px auto calc(env(safe-area-inset-bottom) + 40px);
+        background-color: #91eaa2;
+        border: 2px solid #c0f7cd;
+        border-radius: 9999px;
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #0e121a;
+        padding: 6px 18px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        transition: all 0.25s ease;
+      }
+
+      input[disabled] {
+        background-color: #ffffff;
+        color: #8f8e96;
+        border: 1px solid #e8e8e6;
+        cursor: not-allowed;
+        opacity: 1; /* prevents the default 50% transparency in some browsers */
+      }
+
+      .save-btn svg {
+        width: 18px;
+        height: 18px;
+        stroke: #0e121a;
+        stroke-width: 2;
+        background: none;
+        border: 2px solid #0e121a;
+        border-radius: 50%;
+        padding: 3px;
+        box-sizing: content-box;
+      }
+
+      /* Loading Overlay */
+      .loading-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        transition: opacity 0.4s ease;
+      }
+
+      /* Spinner */
+      .spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid transparent;
+        border-top-color: #57e0a5;
+        border-right-color: #57e0a5;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .loading-overlay.fade-out {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* ✅ Filler at the very bottom (after background ends) */
+      .bottom-filler {
+        background-color: #1d1e2b;
+        width: 100%;
+        height: 5px;
+      }
+
+      * {
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="page-content">
+      <header class="app-header">
+        <div
+          class="back-button-wrapper"
+          onclick="window.location.href='menu.html'"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+            />
+          </svg>
+        </div>
+        <h1>Edit Your Details</h1>
+        <img src="./underline.png" alt="underline" class="header-underline" />
+
+        <p class="header-subtext">
+          Make sure your details match your driving licence exactly where
+          possible.
+        </p>
+      </header>
+
+      <div class="form-card">
+        <label>Mobile Number</label>
+        <input type="text" value="07851468841" />
+
+        <label style="margin-top: 20px">Email</label>
+        <input type="text" value="adegbesan06@proton.me" disabled />
+
+        <label style="margin-top: 20px">Title</label>
+        <div class="title-buttons">
+          <button class="title-btn active">Mr</button>
+          <button class="title-btn">Mrs</button>
+          <button class="title-btn">Miss</button>
+          <button class="title-btn">Ms</button>
+        </div>
+
+        <label>First name</label>
+        <input type="text" value="Ebunoluwa" />
+
+        <label style="margin-top: 20px">Last Name</label>
+        <input type="text" value="Adegbesan" />
+
+        <label style="margin-top: 20px">Date of Birth</label>
+        <input type="text" value="28/06/2006" />
+
+        <label style="margin-top: 20px">Address</label>
+        <div class="address-box">
+          <strong>29-30, Silver Street</strong>
+          <p>LINCOLN<br />LN21AS</p>
+          <button class="edit-btn">Edit Address</button>
+        </div>
+
+        <label style="margin-top: 25px">Occupation</label>
+        <select>
+          <option>Student - Living At Home</option>
+        </select>
+      </div>
+
+      <button class="save-btn" onclick="window.location.href='menu.html'">
+        Save &amp; Update
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          stroke="#0e121a"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M5 12h14m-7-7l7 7-7 7"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- ✅ Bottom dark filler section -->
+    <div class="bottom-filler"></div>
+
+    <script>
+      const editBtn = document.querySelector(".edit-btn");
+
+      if (editBtn) {
+        editBtn.addEventListener("click", () => {
+          const overlay = document.createElement("div");
+          overlay.classList.add("loading-overlay");
+
+          const spinner = document.createElement("div");
+          spinner.classList.add("spinner");
+          overlay.appendChild(spinner);
+          document.body.appendChild(overlay);
+
+          // Simulate loading for 2 seconds
+          setTimeout(() => {
+            overlay.classList.add("fade-out");
+            setTimeout(() => overlay.remove(), 400);
+          }, 20000);
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const phone = localStorage.getItem("phone");
+        const phoneInput = document.querySelector('input[type="text"]');
+
+        if (phoneInput && phone) {
+          phoneInput.value = phone;
+          console.log(`📱 Phone number set to: ${phone}`);
+        } else {
+          console.warn("⚠️ No phone number found in localStorage");
+        }
+      });
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const email = localStorage.getItem("email");
+        const emailInput = document.querySelector(
+          'input[type="text"][disabled]'
+        );
+
+        if (emailInput && email) {
+          emailInput.value = email;
+          console.log(`📧 Email set to: ${email}`);
+        } else {
+          console.warn("⚠️ No email found in localStorage or input not found");
+        }
+      });
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const fullName = localStorage.getItem("full_name");
+
+        // Select inputs *after* the "First name" and "Last Name" labels
+        const firstNameLabel = Array.from(
+          document.querySelectorAll("label")
+        ).find(
+          (label) => label.textContent.trim().toLowerCase() === "first name"
+        );
+        const lastNameLabel = Array.from(
+          document.querySelectorAll("label")
+        ).find(
+          (label) => label.textContent.trim().toLowerCase() === "last name"
+        );
+
+        const firstNameInput = firstNameLabel
+          ? firstNameLabel.nextElementSibling
+          : null;
+        const lastNameInput = lastNameLabel
+          ? lastNameLabel.nextElementSibling
+          : null;
+
+        if (fullName && firstNameInput && lastNameInput) {
+          const parts = fullName.trim().split(" ");
+          const firstName = parts[0] || "";
+          const lastName = parts.slice(1).join(" ") || "";
+
+          firstNameInput.value = firstName;
+          lastNameInput.value = lastName;
+
+          console.log(`👤 Name set → First: ${firstName}, Last: ${lastName}`);
+        } else {
+          console.warn("⚠️ Could not find full_name or input fields");
+        }
+      });
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const dob = localStorage.getItem("dob");
+        const dobInput = document.querySelector(
+          'input[type="text"][value="28/06/2006"]'
+        ); // target your DOB input
+
+        if (dob && dobInput) {
+          // Convert from "YYYY-MM-DD" → "DD/MM/YYYY"
+          const [year, month, day] = dob.split("-");
+          const formattedDOB = `${day}/${month}/${year}`;
+          dobInput.value = formattedDOB;
+
+          console.log(`🎂 Date of Birth set to: ${formattedDOB}`);
+        } else {
+          console.warn("⚠️ No DOB found in localStorage or input not found");
+        }
+      });
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const address = localStorage.getItem("address");
+        const city = localStorage.getItem("city");
+        const postcode = localStorage.getItem("postcode");
+
+        // Select elements inside the address box
+        const addressBox = document.querySelector(".address-box");
+        if (!addressBox) return;
+
+        const addressStrong = addressBox.querySelector("strong");
+        const cityPara = addressBox.querySelector("p");
+
+        if (addressStrong && address) {
+          addressStrong.textContent = address;
+        }
+
+        if (cityPara) {
+          const cityText = city || "";
+          const postcodeText = postcode || "";
+          cityPara.innerHTML = `${cityText}<br />${postcodeText}`;
+        }
+
+        console.log(
+          `🏠 Address set → ${address || "(none)"}, ${city || "(none)"}, ${
+            postcode || "(none)"
+          }`
+        );
+      });
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const occupation = localStorage.getItem("occupation");
+        const occupationSelect = document.querySelector("select");
+
+        if (occupationSelect && occupation) {
+          // Clear any old options
+          occupationSelect.innerHTML = "";
+
+          // Create and set the new option
+          const opt = document.createElement("option");
+          opt.textContent = occupation;
+          opt.value = occupation;
+          opt.selected = true;
+
+          occupationSelect.appendChild(opt);
+
+          console.log(`💼 Occupation set → ${occupation}`);
+        } else {
+          console.warn(
+            "⚠️ No occupation found in localStorage or <select> missing"
+          );
+        }
+      });
+    </script>
+  </body>
+</html>

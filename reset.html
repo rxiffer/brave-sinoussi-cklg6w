@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1c202b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <title>Edit Your Details</title>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@700&display=swap");
+
+      @font-face {
+        font-family: "tt norms pro regular";
+        src: url("./tt-norms-pro-regular.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "TT Norms Pro Serif DemiBold";
+        src: url("./TT Norms Pro Serif Trial DemiBold.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      html,
+      body {
+        scroll-behavior: smooth;
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        background-color: #1c202b;
+        font-family: "Inter", sans-serif;
+        color: white;
+        overflow-x: hidden;
+      }
+
+      /* ✅ Main background area */
+      .page-content {
+        background-image: url("./back.png");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        overflow: visible;
+      }
+
+      /* HEADER */
+      .app-header {
+        padding: calc(env(safe-area-inset-top) + 28px) 20px 0;
+        position: relative;
+        z-index: 10;
+      }
+
+      .back-button-wrapper {
+        position: absolute;
+        top: calc(env(safe-area-inset-top) + 20px);
+        left: calc(env(safe-area-inset-left) + 20px);
+        width: 45px;
+        height: 45px;
+        background-color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 20;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s ease;
+      }
+
+      .back-button-wrapper:active {
+        transform: scale(0.95);
+      }
+
+      .back-button-wrapper svg {
+        width: 25px;
+        height: 25px;
+        stroke: #0e121a;
+        stroke-width: 2.5;
+      }
+
+      .app-header h1 {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 25px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0;
+        margin-left: calc(env(safe-area-inset-left) + 6px);
+        padding-top: 60px;
+      }
+
+      /* ✅ Loading overlay + spinner */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.3s ease;
+}
+
+.spinner {
+  width: 60px;
+  height: 60px;
+  border: 5px solid transparent;
+  border-top-color: #57e0a5;
+  border-right-color: #57e0a5;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ✅ Modal */
+.custom-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.custom-modal.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.custom-modal-content {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px 25px 24px;
+  width: 85%;
+  max-width: 280px;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+  text-align: left;
+  font-family: "Inter", sans-serif;
+}
+
+.custom-modal-content h2 {
+  margin: 0 0 12px;
+  color: #0e121a;
+  font-size: 18px;
+  font-weight: 700;
+  font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+}
+
+.custom-modal-content p {
+  color: #7a7a78;
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 0 0 26px;
+}
+
+.custom-modal-content button {
+  display: block;
+  width: 100%;
+  background: #0e121a;
+  color: white;
+  border: none;
+  border-radius: 9999px;
+  padding: 14px 0;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+      .header-underline {
+        display: block;
+        width: 200px;
+        height: auto;
+        margin-top: 10px;
+        margin-left: calc(env(safe-area-inset-left) + 8px);
+      }
+
+      .header-subtext {
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        font-size: 15px;
+        font-weight: 400;
+        color: rgba(255, 255, 255, 0.8);
+        margin-top: 5px;
+        margin-left: calc(env(safe-area-inset-left) + 8px);
+        line-height: 1.4;
+        max-width: 90%;
+      }
+
+      /* FORM CARD */
+      .form-card {
+        background: #ffffff;
+        color: #242425;
+        margin: 10px 20px;
+        border-radius: 20px;
+        padding: 25px 20px 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        box-sizing: border-box;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      input,
+      select {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 14px;
+        border: 1.5px solid #34345a;
+        border-radius: 12px;
+        font-size: 16px;
+        font-family: "Inter", sans-serif;
+        color: #0e121a;
+        outline: none;
+        background: transparent;
+      }
+
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        font-family: "Inter", sans-serif;
+      }
+
+      .title-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .title-btn {
+        flex: 1;
+        border: 1.5px solid #34345a;
+        border-radius: 9999px;
+        background: transparent;
+        color: #0e121a;
+        font-size: 15px;
+        font-weight: 500;
+        padding: 10px 0;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .title-btn.active {
+        background-color: #34345a;
+        color: #ffffff;
+      }
+
+      .address-box {
+        background-color: #cfd4ff;
+        border-radius: 14px;
+        padding: 18px;
+        margin-top: 8px;
+        box-sizing: border-box;
+      }
+
+      .address-box strong {
+        display: block;
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 3px;
+      }
+
+      .address-box p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.4;
+      }
+
+      .policy-card {
+  flex-shrink: 0;
+  background: rgba(27, 32, 41, 0.85);
+  border-radius: 18px;
+  padding: 20px 20px 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+  position: relative;
+  height: 155px;
+  overflow: hidden;
+  border: none;
+
+  /* ✅ Align perfectly with header */
+  margin-top: 12px;
+  margin-left: calc(env(safe-area-inset-left) + 20px);
+  margin-right: calc(env(safe-area-inset-right) + 20px);
+  width: auto; /* let left/right margins define width */
+}
+
+
+      .edit-btn {
+        margin-top: 12px;
+        border: 1.5px solid #0e121a;
+        border-radius: 9999px;
+        background: #ffffff;
+        font-size: 15px;
+        padding: 10px 0;
+        width: 100%;
+        color: #000000;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .edit-btn:active {
+        transform: scale(0.97);
+      }
+
+      /* SAVE BUTTON */
+      .save-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: calc(100% - 40px);
+        margin: 20px auto calc(env(safe-area-inset-bottom) + 40px);
+        background-color: #91eaa2;
+        border: 2px solid #c0f7cd;
+        border-radius: 9999px;
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #0e121a;
+        padding: 6px 18px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        transition: all 0.25s ease;
+      }
+
+      .save-btn svg {
+        width: 18px;
+        height: 18px;
+        stroke: #0e121a;
+        stroke-width: 2;
+        background: none;
+        border: 2px solid #0e121a;
+        border-radius: 50%;
+        padding: 3px;
+        box-sizing: content-box;
+      }
+
+      /* ✅ Filler at the very bottom (after background ends) */
+      
+
+      /* Email label */
+.email-label {
+  display: block;
+  font-family: "TT Norms Pro Serif DemiBold", sans-serif;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.65);
+  margin-bottom: 8px;
+}
+
+/* Email input */
+.email-input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.65);
+  color: #0e121a;
+  font-size: 17px;
+  font-family: "tt norms pro regular", sans-serif;
+  outline: none;
+  box-sizing: border-box;
+  margin-bottom: 18px;
+}
+
+/* Reset Password button */
+.reset-btn {
+  width: 100%;
+  background-color: #6fed9b;
+  border: 2px solid #b1f9cb;
+  border-radius: 9999px;
+  padding: 14px 0;
+  color: #0e121a;
+  font-family: "TT Norms Pro Serif DemiBold", serif;
+  font-size: 17px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: all 0.25s ease;
+}
+
+.reset-btn:hover {
+  background-color: #78f1a3;
+}
+
+.reset-btn:active {
+  transform: scale(0.98);
+}
+
+
+      * {
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="page-content">
+      <header class="app-header">
+        <div class="back-button-wrapper" onclick="window.location.href='menu.html'">
+            <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+            />
+          </svg>
+        </div>
+        <h1>Forgot your password?</h1>
+        <img src="./underline.png" alt="underline" class="header-underline" />
+
+        <p class="header-subtext">
+          Reset your password here
+        </p>
+      </header>
+
+      <!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay" style="display: none;">
+    <div class="spinner"></div>
+  </div>
+  
+  <!-- Modal -->
+  <div class="custom-modal" id="resetModal">
+    <div class="custom-modal-content">
+      <h2>Email sent!</h2>
+      <p>
+        We’ve sent a link to your email address to reset your password. Please check your inbox.
+      </p>
+      <button id="closeModalBtn">OK</button>
+    </div>
+  </div>
+  
+
+      <div class="policy-card">
+        <label class="email-label">Email</label>
+        <input
+          type="text"
+          class="email-input"
+          value="adegbesan06@proton.me"
+          disabled
+        />
+      
+        <button class="reset-btn">Reset Password</button>
+      </div>
+      
+
+      
+
+    <!-- ✅ Bottom dark filler section -->
+    <div class="bottom-filler"></div>
+  
+
+    <script>
+        const resetBtn = document.querySelector(".reset-btn");
+        const overlay = document.getElementById("loadingOverlay");
+        const modal = document.getElementById("resetModal");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+      
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            overlay.style.display = "flex";
+      
+            setTimeout(() => {
+              overlay.classList.add("fade-out");
+              setTimeout(() => {
+                overlay.style.display = "none";
+                overlay.classList.remove("fade-out");
+                modal.classList.add("active");
+              }, 300);
+            }, 2500); // show spinner for 2.5s
+          });
+        }
+      
+        if (closeModalBtn) {
+          closeModalBtn.addEventListener("click", () => {
+            modal.classList.remove("active");
+          });
+        }
+
+
+        window.addEventListener("DOMContentLoaded", () => {
+  const email = localStorage.getItem("email");
+  const emailInput = document.querySelector(".email-input");
+
+  if (emailInput && email) {
+    emailInput.value = email;
+    console.log(`📧 Email set → ${email}`);
+  } else {
+    console.warn("⚠️ No email found in localStorage or input not found");
+  }
+});
+      </script>
+      
+
+
+</body>
+</html>

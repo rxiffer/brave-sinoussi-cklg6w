@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1c202b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <title>Edit Your Details</title>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@700&display=swap");
+
+      @font-face {
+        font-family: "tt norms pro regular";
+        src: url("./tt-norms-pro-regular.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "TT Norms Pro Serif DemiBold";
+        src: url("./TT Norms Pro Serif Trial DemiBold.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      html,
+      body {
+        scroll-behavior: smooth;
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        background-color: #1c202b;
+        font-family: "Inter", sans-serif;
+        color: white;
+        overflow-x: hidden;
+      }
+
+      /* ✅ Main background area */
+      .page-content {
+  background-color: #1c1e2b; /* plain dark background */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: visible;
+}
+
+
+      /* HEADER */
+      .app-header {
+        padding: calc(env(safe-area-inset-top) + 28px) 20px 0;
+        position: relative;
+        z-index: 10;
+      }
+
+      .back-button-wrapper {
+        position: absolute;
+        top: calc(env(safe-area-inset-top) + 20px);
+        left: calc(env(safe-area-inset-left) + 20px);
+        width: 45px;
+        height: 45px;
+        background-color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 20;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s ease;
+      }
+
+      .back-button-wrapper:active {
+        transform: scale(0.95);
+      }
+
+      .back-button-wrapper svg {
+        width: 25px;
+        height: 25px;
+        stroke: #0e121a;
+        stroke-width: 2.5;
+      }
+
+      .app-header h1 {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 25px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0;
+        margin-left: calc(env(safe-area-inset-left) + 6px);
+        padding-top: 60px;
+      }
+
+      /* ✅ Loading overlay + spinner */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.3s ease;
+}
+
+.spinner {
+  width: 60px;
+  height: 60px;
+  border: 5px solid transparent;
+  border-top-color: #57e0a5;
+  border-right-color: #57e0a5;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ✅ Modal */
+.custom-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.custom-modal.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.custom-modal-content {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px 25px 24px;
+  width: 85%;
+  max-width: 280px;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+  text-align: left;
+  font-family: "Inter", sans-serif;
+}
+
+.custom-modal-content h2 {
+  margin: 0 0 12px;
+  color: #0e121a;
+  font-size: 18px;
+  font-weight: 700;
+  font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+}
+
+.custom-modal-content p {
+  color: #7a7a78;
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 0 0 26px;
+}
+
+.custom-modal-content button {
+  display: block;
+  width: 100%;
+  background: #0e121a;
+  color: white;
+  border: none;
+  border-radius: 9999px;
+  padding: 14px 0;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+      .header-underline {
+        display: block;
+        width: 200px;
+        height: auto;
+        margin-top: 10px;
+        margin-left: calc(env(safe-area-inset-left) + 8px);
+      }
+
+      .header-subtext {
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        font-size: 15px;
+        font-weight: 400;
+        color: rgba(255, 255, 255, 0.8);
+        margin-top: 5px;
+        margin-left: calc(env(safe-area-inset-left) + 8px);
+        line-height: 1.4;
+        max-width: 90%;
+      }
+
+      .notification-card {
+  background: #23243a;
+  border-radius: 22px;
+  padding: 25px 20px;
+  margin: 20px calc(env(safe-area-inset-left) + 20px) 0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  font-family: "tt norms pro regular", sans-serif;
+}
+
+.notif-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+
+.notif-text h3 {
+  font-family: "TT Norms Pro Serif DemiBold", serif;
+  font-size: 17px;
+  color: #ffffff;
+  margin: 0 0 6px;
+}
+
+.notif-text p {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+  margin: 0;
+  line-height: 1.45;
+  max-width: 80%;
+}
+
+.notification-card hr {
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  margin: 15px 0;
+}
+
+/* ✅ Toggle Switch (Fixed alignment) */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 34px;
+  transition: background 0.3s ease;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  height: 20px;
+  width: 20px;
+  left: 4px;
+  bottom: 4px;
+  background-color: #fff;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+}
+
+/* ✅ When active (checked) */
+input:checked + .slider {
+  background: linear-gradient(90deg, #57e0a5, #57b4f0, #a157f0);
+}
+
+input:checked + .slider::before {
+  transform: translateX(22px);
+}
+
+
+
+     
+
+     
+
+ 
+
+
+
+     
+
+
+
+
+
+      /* ✅ Filler at the very bottom (after background ends) */
+      
+
+
+
+
+
+
+
+
+      * {
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="page-content">
+      <header class="app-header">
+        <div class="back-button-wrapper" onclick="window.location.href='menu.html'">
+            <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+            />
+          </svg>
+        </div>
+        <h1>Notification Settings</h1>
+        <img src="./underline.png" alt="underline" class="header-underline" />
+
+       
+
+      </header>
+
+      <div class="notification-card">
+        <div class="notif-item">
+          <div class="notif-text">
+            <h3>Policies</h3>
+            <p>Notifications about your quotes and policies.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      
+        <hr />
+      
+        <div class="notif-item">
+          <div class="notif-text">
+            <h3>Share Group</h3>
+            <p>Notifications relating to GoShare – your groups, and groups you’re a member of.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      
+        <hr />
+      
+        <div class="notif-item">
+          <div class="notif-text">
+            <h3>Payment Methods</h3>
+            <p>Notifications about your payment methods.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      
+        <hr />
+      
+        <div class="notif-item">
+          <div class="notif-text">
+            <h3>Reminders</h3>
+            <p>Notifications about important reminders.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      
+
+      
+
+    
+  
+
+     
+      
+
+      
+  
+
+    <script>
+        const resetBtn = document.querySelector(".reset-btn");
+        const overlay = document.getElementById("loadingOverlay");
+        const modal = document.getElementById("resetModal");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+      
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            overlay.style.display = "flex";
+      
+            setTimeout(() => {
+              overlay.classList.add("fade-out");
+              setTimeout(() => {
+                overlay.style.display = "none";
+                overlay.classList.remove("fade-out");
+                modal.classList.add("active");
+              }, 300);
+            }, 2500); // show spinner for 2.5s
+          });
+        }
+      
+        if (closeModalBtn) {
+          closeModalBtn.addEventListener("click", () => {
+            modal.classList.remove("active");
+          });
+        }
+      </script>
+      
+
+
+</body>
+</html>

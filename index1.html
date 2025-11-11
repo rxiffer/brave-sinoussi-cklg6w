@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#1c202b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Your Policies" />
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1c202b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <title>PWA Policies Screen</title>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@700&display=swap");
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        background-color: #1c202b;
+        font-family: "Inter", sans-serif;
+        color: white;
+      }
+
+      body {
+        background-image: url("./back.png");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ✅ HEADER */
+      .app-header {
+        padding: calc(env(safe-area-inset-top) + 8px) 0 0;
+        text-align: left;
+        z-index: 10;
+      }
+
+      .app-header h1 {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 32px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0;
+        margin-left: calc(env(safe-area-inset-left) + 20px);
+      }
+
+      /* ✅ Gradient underline under "Policies" */
+      .header-underline {
+        display: block;
+        width: 200px;
+        height: auto;
+        margin-top: 1px;
+        margin-left: calc(env(safe-area-inset-left) + 20px);
+      }
+
+      /* ✅ FILTER BUTTONS (Top Row) */
+      .filter-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin-top: 18px;
+        margin-left: calc(env(safe-area-inset-left) + 18px);
+        margin-right: calc(env(safe-area-inset-right) + 18px);
+        flex-wrap: nowrap;
+        width: calc(
+          100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 36px
+        );
+        box-sizing: border-box;
+        overflow: hidden;
+        z-index: 10;
+      }
+
+      .filter-btn {
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+        font-size: clamp(13px, 3vw, 15px);
+        font-weight: 500;
+        border: 1.5px solid #ffffff;
+        color: #ffffff;
+        border-radius: 9999px;
+        padding: 9px 0;
+        background: transparent;
+        transition: all 0.25s ease;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      /* Filter button width adjustments */
+      .filter-btn:first-child {
+        flex: 0.7;
+      }
+      .filter-btn:nth-child(2) {
+        flex: 0.9;
+      }
+      .filter-btn:last-child {
+        flex: 0.85;
+      }
+
+      .filter-btn.active {
+        background: #57e0a5;
+        border: none;
+        color: #0e121a;
+      }
+
+      /*
+        =========================================================
+        ✅ POLICY CARD CONTAINER
+        =========================================================
+      */
+      .policy-card-container {
+        flex-grow: 1;
+        display: flex;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 20px calc(env(safe-area-inset-left) + 20px) 20px;
+        padding-right: calc(env(safe-area-inset-right) + 20px);
+        gap: 16px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+
+      .policy-card-container::-webkit-scrollbar {
+        display: none;
+      }
+
+      /*
+        =========================================================
+        ✅ MAIN POLICY CARD (White)
+        =========================================================
+      */
+      .policy-card {
+        flex-shrink: 0;
+        width: calc(
+          100vw - 60px - env(safe-area-inset-left) - env(safe-area-inset-right)
+        );
+        max-width: 310px;
+        background-color: #ffffff;
+        border-radius: 18px;
+        padding: 20px 20px 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        margin-top: 20px;
+        position: relative;
+        height: 465px;
+        overflow: hidden;
+      }
+
+      /*
+        =========================================================
+        ✅ CARD HEADER CONTENT (Vehicle Info)
+        =========================================================
+      */
+      .card-header-content {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        right: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .licence-plate-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .licence-plate-img {
+        height: 38px; /* ⬅️ roughly same as the old plate height */
+        object-fit: contain;
+        border-radius: 6px;
+        display: block;
+      }
+
+      .licence-plate-wrapper {
+        position: relative;
+        display: inline-block;
+      }
+
+      .licence-plate-img {
+        height: 38px;
+        object-fit: contain;
+        border-radius: 6px;
+        display: block;
+      }
+
+      .plate-number {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(calc(-50% + 15px), -50%);
+        font-family: "UK Number Plate", "Inter", sans-serif;
+        font-size: 22px;
+        letter-spacing: 2px;
+        color: #000;
+        font-weight: 700;
+        text-shadow: 0 0 1px rgba(0, 0, 0, 0.3);
+        white-space: nowrap;
+        -webkit-text-size-adjust: none; /* ✅ prevents iOS auto-rescaling */
+        text-rendering: geometricPrecision; /* ✅ ensures pixel-perfect text */
+        transform-origin: center center; /* ✅ stabilizes position scaling */
+        will-change: transform; /* ✅ smooths rendering on mobile GPUs */
+      }
+
+      .licence-plate {
+        display: flex;
+        align-items: center;
+        height: 35px;
+        background-color: #fce200;
+        border: 2px solid #000;
+        border-radius: 6px;
+        padding: 0 5px;
+        font-family: "Inter", sans-serif;
+        font-weight: 700;
+        font-size: 18px;
+        color: #000;
+      }
+
+      .gb-flag {
+        background-color: #00247d;
+        color: white;
+        font-size: 10px;
+        padding: 4px 5px;
+        margin-right: 5px;
+        height: 100%;
+        border-top-left-radius: 4px;
+        border-bottom-left-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .gb-flag span {
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .share-icon-btn {
+        background: #f5f5f5;
+        border: none;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .share-icon-btn svg {
+        width: 18px;
+        height: 18px;
+        stroke: #0e121a;
+      }
+
+      .share-icon-btn {
+        background: transparent; /* 🚫 no background */
+        border: none; /* 🚫 no border */
+        width: auto; /* lets image size control layout */
+        height: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0; /* removes extra clickable padding */
+      }
+
+      .share-icon-img {
+        width: 35px; /* tweak this for size balance */
+        height: 35px;
+        object-fit: contain;
+        display: block;
+      }
+
+      .vehicle-details {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .vw-logo {
+        width: 100px;
+        height: 100px;
+        background-image: url("https://1000logos.net/wp-content/uploads/2021/04/Volkswagen-logo.png");
+        background-size: 160%;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-color: transparent;
+        border-radius: 0;
+        flex-shrink: 0;
+        transform: translate(-11px, -9px); /* ⬅️ nudges left 5px, up 9px */
+      }
+
+      .vehicle-text h2 {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 18.2px;
+        font-weight: 950;
+        color: #0e121a;
+        margin: 0;
+        line-height: 1.25;
+        transform: translateX(
+          -4px
+        ); /* keeps alignment consistent across iPhones */
+        white-space: normal; /* allows wrapping */
+        word-break: keep-all; /* prevents awkward breaks inside words */
+        overflow-wrap: break-word; /* ensures wrapping works across browsers */
+        max-width: 200px; /* ⬆️ was 180px — gives more space for longer names */
+
+        /* ✅ 2-line clamp with ellipsis */
+        display: -webkit-box;
+        -webkit-line-clamp: 2; /* show max 2 lines */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .vehicle-text p {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 16px;
+        color: #0e121a;
+        margin: 0;
+        font-weight: 500;
+      }
+
+      /*
+        =========================================================
+        ✅ GREY INNER CARD (Policy Dates) - FINAL FIX
+        =========================================================
+      */
+      .inner-grey-card {
+        position: absolute;
+        top: calc(185px - env(safe-area-inset-top) - 10px);
+        /* ⬆️ moved up consistently across all iPhones */
+        left: 20px;
+        right: 20px;
+        background-color: #f5f5f5;
+        border-radius: 12px;
+        padding: 20px 15px;
+        height: 185px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        box-sizing: border-box;
+      }
+
+      .expired-pill {
+        position: absolute;
+        top: -15px;
+        background-color: #ffffff;
+        border: 1px solid #7cb08a;
+        color: #7cb08a;
+        padding: 2px 12px;
+        border-radius: 9999px;
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      .time-duration-row {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        font-size: 14px;
+        color: #4a4a4a;
+        margin: 5px 0;
+        justify-content: center;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      .time-duration-row span {
+        flex-shrink: 0;
+        text-align: center;
+        font-weight: 500;
+        position: relative;
+        z-index: 5;
+        padding: 0 6px; /* ⬅️ tightened padding */
+      }
+
+      /* Dot on the right of "Start" */
+      .time-duration-row span:first-child::after {
+        content: "•";
+        position: absolute;
+        right: -4px; /* ⬅️ pulled closer to the pill */
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 10px;
+        color: #4a4a4a;
+        opacity: 0.7;
+      }
+
+      /* Dot on the left of "End" */
+      .time-duration-row span:last-child::before {
+        content: "•";
+        position: absolute;
+        left: -4px; /* ⬅️ pulled closer to the pill */
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 10px;
+        color: #4a4a4a;
+        opacity: 0.7;
+      }
+
+      .duration-pill-container {
+        position: relative;
+        flex-grow: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 4px; /* Slightly wider gap between Start/End */
+        height: 15px;
+        padding: 0 20px; /* ⬅️ Increased padding to extend dashed line */
+      }
+
+      .duration-pill-container::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 1px;
+        background: repeating-linear-gradient(
+          to right,
+          #4a4a4a 0,
+          #4a4a4a 2px,
+          transparent 2px,
+          transparent 4px
+        );
+        opacity: 0.4;
+        z-index: 1;
+      }
+
+      .duration-pill {
+        background-color: #b1f9ca;
+        color: #242524;
+        padding: 5px 12px; /* ⬅️ slightly narrower pill */
+        border-radius: 9999px;
+        font-weight: 300;
+        font-size: 12px;
+        z-index: 3;
+        white-space: nowrap;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      .policy-times-row {
+        position: relative; /* needed for the divider */
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        width: 100%;
+        margin-top: 15px;
+        /* MODIFICATION: Removed padding to allow content to move closer to the center */
+        padding: 0;
+      }
+
+      /* Vertical divider between the two time columns */
+      .policy-times-row::before {
+        content: "";
+        position: absolute;
+        top: 10%; /* slightly above the times */
+        bottom: 10%; /* slightly below the dates */
+        left: 50%; /* perfectly centered */
+        transform: translateX(-50%);
+        width: 1px;
+        background-color: rgba(0, 0, 0, 0.15); /* soft grey line */
+        border-radius: 1px; /* subtle rounding */
+      }
+
+      .policy-time-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        color: #0e121a;
+        /* ADDITION: Makes columns take up equal space */
+        flex-grow: 1;
+      }
+
+      .policy-time-col.left {
+        /* ADDITION: Pulls the left column content toward the center */
+        margin-right: 5px;
+      }
+
+      .policy-time-col.right {
+        /* ADDITION: Pulls the right column content toward the center */
+        margin-left: 5px;
+      }
+
+      .time-large {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 25px;
+        font-weight: 600;
+        line-height: 1;
+        margin: 0;
+      }
+
+      .time-large sup {
+        font-size: 14px;
+        font-weight: 600;
+        vertical-align: baseline; /* ⬅️ keeps AM on same line */
+        margin-left: 2px; /* ⬅️ adds slight spacing */
+        position: relative;
+        top: 0; /* ⬅️ ensures perfect alignment */
+      }
+
+      .date-small {
+        font-size: 14px; /* ⬅️ smaller, cleaner font size */
+        margin-top: 2px; /* was 5px */
+        align-self: center; /* ensures the date centers even if parent changes */
+        text-align: center;
+      }
+
+      .policy-progress {
+        width: 100%;
+        text-align: center;
+        margin-top: 10px; /* spacing below dates */
+      }
+
+      .policy-progress-text {
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        font-size: 13px;
+        color: #0e121a;
+        margin: 0 0 6px 0;
+      }
+
+      .policy-progress-text strong {
+        font-family: "TT Norms Pro Bold", "tt norms pro regular",
+          "Playfair Display", serif;
+        font-weight: 700;
+        color: #000; /* ⬛ darker text for emphasis */
+      }
+
+      .progress-bar {
+        width: 85%; /* ⬅️ shorter bar that aligns visually with the text */
+        height: 8px;
+        background-color: #e0e0e0;
+        border-radius: 9999px;
+        overflow: hidden;
+        margin: 0 auto; /* ⬅️ centers it perfectly under the text */
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #57e0a5, #57b4f0, #a157f0);
+        transition: width 0.4s ease;
+      }
+
+      /*
+        =========================================================
+        ✅ BUTTON STYLES (Fixed to bottom of card)
+        =========================================================
+      */
+      .card-footer-buttons {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        position: absolute;
+        bottom: 75px;
+        left: 20px;
+        right: 20px;
+      }
+
+      .card-btn {
+        font-family: "Inter", sans-serif;
+        font-weight: 500;
+        font-size: 15px;
+        padding: 12px 15px;
+        border-radius: 9999px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        flex-shrink: 0;
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+      }
+
+      @font-face {
+        font-family: "TT Norms Pro Serif DemiBold";
+        src: url("./TT Norms Pro Serif Trial DemiBold.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "UK Number Plate";
+        src: url("./UKNumberPlate.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "tt norms pro regular";
+        src: url("./tt-norms-pro-regular.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "TT Norms Pro Bold";
+        src: url("./tt-norms-pro-bold.ttf") format("truetype");
+        font-weight: 700;
+        font-style: normal;
+      }
+
+      /* Documents & Buy Again Buttons (Primary Style) */
+      .card-btn-primary {
+        flex: 1;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        background-color: #0e121a;
+        color: #ffffff;
+        border: none;
+      }
+
+      /* View Policy Information Button (Secondary Style) */
+      .card-btn-secondary {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        width: auto;
+        bottom: 15px;
+        background-color: transparent;
+        color: #0e121a;
+        border: 1.5px solid #0e121a;
+        font-weight: 500;
+        font-size: 15px;
+        border-radius: 9999px;
+        padding: 12px 15px;
+        text-align: center;
+        box-sizing: border-box;
+        transition: all 0.25s ease;
+      }
+
+      /*
+        =========================================================
+        ✅ NAVBAR
+        =========================================================
+      */
+      .nav-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100px; /* ⬆️ increased from 85px for a taller bar */
+        background: linear-gradient(
+          90deg,
+          rgba(17, 20, 31, 0.6) 0%,
+          rgba(27, 31, 46, 0.6) 50%,
+          rgba(43, 33, 66, 0.6) 100%
+        );
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        border-top-left-radius: 30px;
+        border-top-right-radius: 30px;
+        backdrop-filter: blur(25px) saturate(150%);
+        -webkit-backdrop-filter: blur(25px) saturate(150%);
+        padding-bottom: calc(
+          env(safe-area-inset-bottom) + 5px
+        ); /* ✅ extra safe inset space */
+        box-sizing: border-box;
+        z-index: 20;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start; /* ensures icons start at same height */
+        gap: 10px; /* keep text aligned */
+        color: #bcbec6;
+        font-size: 13px;
+        text-align: center;
+        text-decoration: none;
+        height: 70px; /* ⬅️ guarantees same total height for all */
+      }
+
+      .nav-item .nav-icon {
+        width: 32px; /* ✅ make icon bigger */
+        height: 32px; /* ✅ make icon bigger */
+        flex-shrink: 0; /* ✅ prevents icon from affecting text spacing */
+        object-fit: contain;
+        filter: brightness(0) saturate(100%) invert(85%) sepia(0%) saturate(0%)
+          hue-rotate(202deg) brightness(90%) contrast(86%);
+      }
+
+      .nav-item span {
+        font-size: inherit; /* ✅ text stays same */
+        line-height: 1; /* ✅ prevents vertical shifting */
+      }
+
+      .nav-icon-wrapper {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .nav-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+        opacity: 0.9;
+        vertical-align: middle; /* fixes baseline shift */
+      }
+
+      .nav-item svg {
+        width: 24px;
+        height: 24px;
+        opacity: 0.9;
+        stroke-width: 2;
+      }
+
+      /* Dimmed overlay */
+      .loading-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55); /* dim the background */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        transition: opacity 3s ease;
+      }
+
+      /* The green circular loader */
+      .spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid transparent;
+        border-top-color: #57e0a5;
+        border-right-color: #57e0a5;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Fade-out effect */
+      .loading-overlay.fade-out {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* ✅ Modal Overlay */
+      .custom-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+
+      /* ✅ Active (visible) state */
+      .custom-modal.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* ✅ Modal Content Box */
+      .custom-modal-content {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 28px 25px 24px;
+        width: 85%;
+        max-width: 380px;
+        box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+        text-align: left;
+        font-family: "Inter", sans-serif;
+      }
+
+      /* ✅ Heading */
+      .custom-modal-content h2 {
+        margin: 0 0 12px;
+        color: #0e121a;
+        font-size: 18px;
+        font-weight: 700;
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+      }
+
+      /* ✅ Body text */
+      .custom-modal-content p {
+        color: #7a7a78;
+        font-size: 12px;
+        line-height: 1.45;
+        margin: 0 0 26px;
+      }
+
+      /* ✅ OK Button */
+      .custom-modal-content button {
+        display: block;
+        width: 100%;
+        background: #0e121a;
+        color: white;
+        border: none;
+        border-radius: 9999px;
+        padding: 14px 0;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.25s ease;
+      }
+
+      .custom-modal-content button:hover {
+        background: #1e2533;
+      }
+
+      .nav-item.active {
+        color: #5cf0a3;
+      }
+
+      /* 🔹 Smooth fade + slide transition */
+      /* 🔹 Faster fade + slide transition (0.2s instead of 0.35s) */
+      .page-exit {
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+
+      body {
+        opacity: 0;
+        transform: translateX(10px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+
+      body.loaded {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      /* Match your background to prevent flash */
+      html {
+        background-color: #1c202b;
+      }
+
+      .nav-item.active svg {
+        stroke: #5cf0a3;
+      }
+
+      .goshare-item {
+        margin-top: -6px; /* lift the whole block */
+      }
+
+      /* Optionally lift icon and text separately */
+      .goshare-item .nav-icon {
+        margin-bottom: 4px; /* tighten spacing if needed */
+      }
+
+      .goshare-item span {
+        margin-top: -9px; /* lift label slightly */
+      }
+
+      /* Lift the Quotes icon + text upward */
+      .quotes-item {
+        margin-top: -16px; /* same lift as GoShare */
+      }
+
+      /* Optional: fine-tune icon + text inside */
+      .quotes-item .nav-icon {
+        width: 37px; /* same scale as your GoShare icon */
+        height: 37px;
+        margin-bottom: 4px;
+      }
+
+      .quotes-item span {
+        margin-top: -8px;
+      }
+
+      /* Lift the Home icon + label upward */
+      .home-item {
+        margin-top: -1px; /* same adjustment applied to GoShare & Quotes */
+      }
+
+      /* Icon sizing */
+      .home-item .nav-icon {
+        width: 26px; /* matches others */
+        height: 26px;
+        margin-bottom: 4px;
+
+        filter: brightness(0) saturate(100%) invert(85%) sepia(0%) saturate(0%)
+          hue-rotate(202deg) brightness(90%) contrast(86%);
+      }
+
+      /* Text fine-tuning */
+      .home-item span {
+        margin-top: -5px;
+      }
+
+      /* Lift Policies icon + text so it aligns perfectly */
+      .policies-item {
+        margin-top: -1px; /* same lift as Quotes & GoShare */
+      }
+
+      .policies-item .nav-icon {
+        width: 25px;
+        height: 25px;
+        margin-bottom: 4px;
+        filter: brightness(0) saturate(100%) invert(84%) sepia(20%)
+          saturate(749%) hue-rotate(92deg) brightness(105%) contrast(97%);
+      }
+
+      .policies-item span {
+        margin-top: -3.5px;
+      }
+
+      * {
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="app-header">
+      <h1>Policies</h1>
+      <img src="./underline.png" alt="underline" class="header-underline" />
+
+      <div class="filter-row">
+        <button class="filter-btn active">All</button>
+        <button
+          class="filter-btn"
+          onclick="smoothNavigate(event, './active.html')"
+        >
+          Active
+        </button>
+        <button
+          class="filter-btn"
+          onclick="smoothNavigate(event, './upcoming.html')"
+        >
+          Upcoming
+        </button>
+        <button
+          class="filter-btn"
+          onclick="smoothNavigate(event, './expired.html')"
+        >
+          Expired
+        </button>
+      </div>
+    </header>
+
+    <div class="loading-overlay">
+      <div class="spinner"></div>
+    </div>
+
+    <div class="policy-card-container">
+      <div class="policy-card">
+        <div class="card-header-content">
+          <div class="licence-plate-row">
+            <div class="licence-plate-wrapper">
+              <img
+                src="./plate.png"
+                alt="License Plate"
+                class="licence-plate-img"
+              />
+              <span class="plate-number" id="vehicleReg">KX10YCC</span>
+            </div>
+
+            <button class="share-icon-btn">
+              <img src="./share.png" alt="Share" class="share-icon-img" />
+            </button>
+          </div>
+
+          <div class="vehicle-details">
+            <div class="vw-logo"></div>
+
+            <div class="vehicle-text">
+              <h2>VOLKSWAGEN GOLF S (80)</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="inner-grey-card">
+          <span class="expired-pill">Active</span>
+
+          <div class="time-duration-row">
+            <span>Start</span>
+            <div class="duration-pill-container">
+              <div class="duration-pill">2 weeks</div>
+            </div>
+            <span>End</span>
+          </div>
+
+          <div class="policy-times-row">
+            <div class="policy-time-col left">
+              <p class="time-large" id="startTimeDisplay">10:14<sup>AM</sup></p>
+              <p class="date-small" id="startDateDisplay">WED 17/09</p>
+            </div>
+
+            <div class="policy-time-col right">
+              <p class="time-large">10:14<sup>AM</sup></p>
+              <p class="date-small">THU 02/10</p>
+            </div>
+          </div>
+
+          <!-- ✅ Moved inside the grey card -->
+          <div class="policy-progress">
+            <p class="policy-progress-text">
+              Policy ends in
+              <strong id="time-remaining-countdown">2 days, 10h 5m 45s</strong>
+            </p>
+            <div class="progress-bar">
+              <div
+                class="progress-bar-fill"
+                id="progress-bar-fill"
+                style="width: 100%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ✅ These stay outside -->
+        <div class="card-footer-buttons">
+          <button class="card-btn card-btn-primary">Documents</button>
+          <button class="card-btn card-btn-primary">Buy Again</button>
+        </div>
+        <button class="card-btn card-btn-secondary">
+          View Policy Information
+        </button>
+      </div>
+    </div>
+
+    <!-- ✅ Start Time Updated Modal -->
+    <div class="custom-modal" id="startTimeModal">
+      <div class="custom-modal-content">
+        <h2>Start time updated</h2>
+        <p>
+          The start date you originally selected has already passed, so we’ve
+          set your policy to begin immediately. If you’d like to choose a
+          different start time, you can edit it before proceeding.
+        </p>
+        <button id="modalOkBtn">OK</button>
+      </div>
+    </div>
+
+    <!-- ✅ FIXED NAVBAR -->
+    <div class="nav-bar">
+      <div class="nav-item home-item">
+        <img src="./house.png" alt="Home" class="nav-icon" />
+        <span>Home</span>
+      </div>
+
+      <div
+        class="nav-item quotes-item"
+        onclick="smoothNavigate(event, './quotes.html')"
+      >
+        <img src="./car.png" alt="Quotes" class="nav-icon" />
+        <span>Quotes</span>
+      </div>
+
+      <div
+        class="nav-item policies-item"
+        onclick="smoothNavigate(event, './index1.html')"
+      >
+        <img src="./policies.png" alt="Policies" class="nav-icon" />
+        <span>Policies</span>
+      </div>
+
+      <div
+        class="nav-item goshare-item"
+        onclick="smoothNavigate(event, './goshare.html')"
+      >
+        <img src="./share2.png" alt="Share" class="nav-icon" />
+        <span>GoShare</span>
+      </div>
+
+      <div class="nav-item" onclick="smoothNavigate(event, './menu.html')">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          stroke="#bcbec6"
+          viewBox="0 0 24 24"
+        >
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+        <span>Menu</span>
+      </div>
+    </div>
+
+    <script>
+      // ✅ When page fully loads
+      window.addEventListener("load", () => {
+        // Fade in main body
+        requestAnimationFrame(() => {
+          document.body.classList.add("loaded");
+        });
+
+        // Fade out the loading overlay
+        const overlay = document.querySelector(".loading-overlay");
+        if (overlay) {
+          overlay.classList.add("fade-out");
+          setTimeout(() => overlay.remove(), 400);
+        }
+      });
+
+      // ✅ Smooth navigation
+      function smoothNavigate(event, targetUrl) {
+        event.preventDefault();
+        document.body.classList.remove("loaded");
+        document.body.classList.add("page-exit");
+
+        setTimeout(() => {
+          window.location.href = targetUrl;
+        }, 200);
+      }
+
+      // Buttons
+      const documentsButton = document.querySelector(
+        ".card-btn.card-btn-primary"
+      );
+      if (documentsButton) {
+        documentsButton.addEventListener("click", (e) =>
+          smoothNavigate(e, "./index2.html")
+        );
+      }
+
+      const policyButton = document.querySelector(
+        ".card-btn.card-btn-secondary"
+      );
+      if (policyButton) {
+        policyButton.addEventListener("click", (e) => {
+          e.preventDefault();
+          document.body.classList.remove("loaded");
+          document.body.classList.add("page-exit");
+
+          setTimeout(() => {
+            window.location.href = "./index2.html";
+          }, 200);
+        });
+      }
+
+      // ✅ Buy Again Button Loading Animation + Modal
+      const buyAgainBtn = document.querySelectorAll(
+        ".card-btn.card-btn-primary"
+      )[1]; // second button
+      const modal = document.getElementById("startTimeModal");
+      const modalOkBtn = document.getElementById("modalOkBtn");
+
+      if (buyAgainBtn) {
+        buyAgainBtn.addEventListener("click", () => {
+          const overlay = document.createElement("div");
+          overlay.classList.add("loading-overlay");
+
+          const spinner = document.createElement("div");
+          spinner.classList.add("spinner");
+          overlay.appendChild(spinner);
+          document.body.appendChild(overlay);
+
+          // After 10 seconds, hide spinner and show modal
+          setTimeout(() => {
+            overlay.classList.add("fade-out");
+            setTimeout(() => {
+              overlay.remove();
+              modal.classList.add("active");
+            }, 400);
+          }, 10000);
+        });
+      }
+
+      // ✅ Close modal on OK click
+      if (modalOkBtn) {
+        modalOkBtn.addEventListener("click", () => {
+          modal.classList.remove("active");
+        });
+      }
+
+      const reg = localStorage.getItem("vehicleReg");
+      if (reg) {
+        const regEl = document.getElementById("vehicleReg");
+        if (regEl) regEl.textContent = reg;
+      }
+
+      if (!localStorage.getItem("firstName")) {
+        window.location.href = "login.html";
+      }
+
+      // ✅ Get start_time and end_time from localStorage safely
+      const startTimeRaw = localStorage.getItem("start_time"); // e.g. "2026-10-31T22:00:00+00:00"
+      const endTimeRaw = localStorage.getItem("end_time"); // e.g. "2026-11-02T10:14:00+00:00"
+
+      function formatTimeAndDate(rawTime, shiftDayName = false) {
+        if (!rawTime) return { time: "", date: "" };
+
+        let normalized = rawTime.trim();
+        normalized = normalized.replace(/(\+00:00|Z)$/i, ""); // Safari fix
+
+        const parts = normalized.split(/[-T:.]/).map(Number);
+        const dateObj = new Date(
+          parts[0],
+          (parts[1] || 1) - 1,
+          parts[2] || 1,
+          parts[3] || 0,
+          parts[4] || 0,
+          parts[5] || 0
+        );
+
+        if (isNaN(dateObj)) return { time: "", date: "" };
+
+        // --- Format time in 12-hour format with AM/PM ---
+        let hours = dateObj.getHours();
+        const minutes = dateObj.getMinutes().toString().padStart(2, "0");
+        const ampm = hours >= 12 ? "PM" : "AM";
+        hours = hours % 12 || 12;
+        const timeFormatted = `${hours}:${minutes}<sup>${ampm}</sup>`;
+
+        // --- Format date as DAY DD/MM ---
+        const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+        let dayIndex = dateObj.getDay();
+        if (shiftDayName) {
+          dayIndex -= 1;
+          if (dayIndex < 0) dayIndex = 6; // wrap from Sunday back to Saturday
+        }
+        const dayName = days[dayIndex];
+        const day = dateObj.getDate().toString().padStart(2, "0");
+        const month = (dateObj.getMonth() + 1).toString().padStart(2, "0");
+        const dateFormatted = `${dayName} ${day}/${month}`;
+
+        return { time: timeFormatted, date: dateFormatted };
+      }
+
+      // ✅ START TIME — shift weekday name back by 1
+      if (startTimeRaw) {
+        const { time, date } = formatTimeAndDate(startTimeRaw);
+        const timeEl = document.getElementById("startTimeDisplay");
+        const dateEl = document.getElementById("startDateDisplay");
+        if (timeEl) timeEl.innerHTML = time;
+        if (dateEl) dateEl.textContent = date;
+      }
+
+      // ✅ END TIME — shift weekday name back by 1 too
+      if (endTimeRaw) {
+        const { time, date } = formatTimeAndDate(endTimeRaw);
+        const timeEl = document.querySelector(
+          ".policy-time-col.right .time-large"
+        );
+        const dateEl = document.querySelector(
+          ".policy-time-col.right .date-small"
+        );
+        if (timeEl) timeEl.innerHTML = time;
+        if (dateEl) dateEl.textContent = date;
+      }
+
+      // ✅ Update car logo dynamically
+      const make = localStorage.getItem("make");
+      const logoEl = document.querySelector(".vw-logo");
+
+      if (make && logoEl) {
+        const brand = make.toLowerCase(); // normalize for matching
+
+        const logos = {
+          volkswagen:
+            "https://upload.wikimedia.org/wikipedia/commons/6/6d/Volkswagen_logo_2019.svg",
+          bmw: "https://upload.wikimedia.org/wikipedia/commons/4/44/BMW.svg",
+          audi: "https://upload.wikimedia.org/wikipedia/commons/6/6f/Audi_logo_detail.svg",
+          mercedes:
+            "https://upload.wikimedia.org/wikipedia/commons/9/90/Mercedes-Logo.svg",
+          ford: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Ford_logo_flat.svg",
+          toyota:
+            "https://upload.wikimedia.org/wikipedia/commons/9/9d/Toyota_logo.svg",
+          nissan:
+            "https://upload.wikimedia.org/wikipedia/commons/0/0b/Nissan_logo.svg",
+          peugeot:
+            "https://upload.wikimedia.org/wikipedia/commons/2/2b/Peugeot_Logo.svg",
+          vauxhall:
+            "https://upload.wikimedia.org/wikipedia/en/5/55/Vauxhall_logo.svg",
+          hyundai:
+            "https://upload.wikimedia.org/wikipedia/commons/4/44/Hyundai_logo.svg",
+          kia: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Kia-logo.png",
+          jaguar:
+            "https://1000logos.net/wp-content/uploads/2019/12/Jaguar-Logo-2012.png",
+        };
+
+        const logoUrl = logos[brand] || logos["volkswagen"];
+        logoEl.style.backgroundImage = `url('${logoUrl}')`;
+        logoEl.style.backgroundSize = "contain";
+        logoEl.style.backgroundRepeat = "no-repeat";
+        logoEl.style.backgroundPosition = "center";
+
+        // ✅ Jaguar-specific tweak
+        if (brand === "jaguar") {
+          logoEl.style.transform = "translateX(1px)"; // push right ~10px
+        } else {
+          logoEl.style.transform = "translateX(0)"; // reset for others
+        }
+      }
+
+      // ✅ Display car name
+      const car = localStorage.getItem("car");
+      if (car) {
+        const carEl = document.querySelector(".vehicle-text h2");
+        if (carEl) carEl.textContent = car;
+      }
+
+      // Variable to hold the interval ID for the timer
+      let countdownInterval = null;
+
+      // Helper function (formatTimeRemaining) remains the same as before...
+
+      /**
+       * Calculates the time difference and formats it into a countdown string.
+       * (Keeping this logic for completeness, it's the same as the previous response)
+       */
+      function formatTimeRemaining(endTime) {
+        const now = new Date();
+        let totalMilliseconds = endTime.getTime() - now.getTime();
+
+        if (totalMilliseconds <= 0) {
+          if (countdownInterval) {
+            clearInterval(countdownInterval);
+          }
+          return "The policy has ended.";
+        }
+
+        const seconds = Math.floor(totalMilliseconds / 1000) % 60;
+        const minutes = Math.floor(totalMilliseconds / (1000 * 60)) % 60;
+        const hours = Math.floor(totalMilliseconds / (1000 * 60 * 60)) % 24;
+        const days = Math.floor(totalMilliseconds / (1000 * 60 * 60 * 24));
+
+        const h = String(hours).padStart(2, "0");
+        const m = String(minutes).padStart(2, "0");
+        const s = String(seconds).padStart(2, "0");
+
+        return `${days} days, ${h}h ${m}m ${s}s`;
+      }
+
+      /**
+       * Calculates and updates the progress bar width (dramatic easing, same gradient)
+       * @param {Date} startTime - The policy start time object.
+       * @param {Date} endTime - The policy end time object.
+       */
+      /**
+       * Correct dramatic countdown progress bar
+       * - Full at start, near empty close to expiry
+       * - Same gradient kept
+       */
+      /**
+       * Strong dramatic countdown progress bar
+       * - Starts full, drains rapidly near expiry
+       * - Keeps same gradient
+       */
+      function updateProgressBar(startTime, endTime) {
+        const now = new Date();
+        const bar = document.getElementById("progress-bar-fill");
+        if (!bar) return;
+
+        const total = endTime.getTime() - startTime.getTime();
+        const left = endTime.getTime() - now.getTime();
+
+        if (total <= 0 || left <= 0) {
+          bar.style.width = "0%";
+          return;
+        }
+
+        const linear = Math.min(1, Math.max(0, left / total));
+        const eased = Math.exp(-3.9 * (1 - linear)); // gentler curve
+        let percent = eased * 100;
+
+        // ✅ Always keep at least 6–8% visible for the last few hours
+        if (left < 4 * 60 * 60 * 1000) {
+          percent = Math.max(percent, 6);
+        }
+
+        bar.style.background =
+          "linear-gradient(90deg, #57e0a5, #57b4f0, #a157f0)";
+        bar.style.width = `${percent.toFixed(2)}%`;
+      }
+
+      /**
+       * Main function to start both the countdown and the progress bar updates.
+       */
+      function initializeCountdownAndProgress() {
+        // Retrieve necessary strings from localStorage
+        const endTimeString = localStorage.getItem("end_time");
+        const startTimeString = localStorage.getItem("start_time"); // IMPORTANT: Requires start_time
+
+        const countdownElement = document.getElementById(
+          "time-remaining-countdown"
+        );
+
+        if (!countdownElement) {
+          console.error("Countdown element not found.");
+          return;
+        }
+
+        if (!endTimeString || !startTimeString) {
+          countdownElement.textContent = "Policy data missing from storage.";
+          return;
+        }
+
+        // Convert strings to Date objects
+        const policyEndTime = new Date(endTimeString);
+        const policyStartTime = new Date(startTimeString);
+
+        if (
+          isNaN(policyEndTime.getTime()) ||
+          isNaN(policyStartTime.getTime())
+        ) {
+          countdownElement.textContent = "Error: Invalid policy time data.";
+          return;
+        }
+
+        // Combined update function
+        function updateAll() {
+          // Update the countdown text
+          const timeRemainingString = formatTimeRemaining(policyEndTime);
+          countdownElement.textContent = timeRemainingString;
+
+          // Update the progress bar
+          updateProgressBar(policyStartTime, policyEndTime);
+        }
+
+        // Clear existing interval
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+        }
+
+        // 1. Run immediately
+        updateAll();
+
+        // 2. Start the timer to update every second
+        countdownInterval = setInterval(updateAll, 1000);
+      }
+
+      // Start the whole process when the page content is loaded
+      document.addEventListener(
+        "DOMContentLoaded",
+        initializeCountdownAndProgress
+      );
+
+      // ✅ Replace duration pill text dynamically
+      const duration = localStorage.getItem("duration"); // example key
+      const durationEl = document.querySelector(".duration-pill");
+
+      if (duration && durationEl) {
+        durationEl.textContent = duration;
+      }
+    </script>
+  </body>
+</html>

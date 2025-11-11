@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#1c202b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Your Policies" />
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1c202b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <title>PWA Policies Screen</title>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@700&display=swap");
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        overflow-x: hidden; /* ⬅️ only hide horizontal overflow */
+  overflow-y: auto; 
+        background-color: #1c202b;
+        font-family: "Inter", sans-serif;
+        color: white;
+      }
+
+      body {
+        background-image: url("./back.png");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ✅ HEADER */
+      .app-header {
+        padding: calc(env(safe-area-inset-top) + 8px) 0 0;
+        text-align: left;
+        z-index: 10;
+      }
+
+      .app-header h1 {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 32px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0;
+        margin-left: calc(env(safe-area-inset-left) + 20px);
+      }
+
+      /* ✅ Gradient underline under "Policies" */
+      .header-underline {
+        display: block;
+        width: 200px;
+        height: auto;
+        margin-top: 1px;
+        margin-left: calc(env(safe-area-inset-left) + 20px);
+      }
+
+      @font-face {
+        font-family: "UK Number Plate";
+        src: url("./UKNumberPlate.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      /* ✅ FILTER BUTTONS (Top Row) */
+      .filter-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin-top: 18px;
+        margin-left: calc(env(safe-area-inset-left) + 18px);
+        margin-right: calc(env(safe-area-inset-right) + 18px);
+        flex-wrap: nowrap;
+        width: calc(
+          100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 36px
+        );
+        box-sizing: border-box;
+        overflow: hidden;
+        z-index: 10;
+      }
+
+      .filter-btn {
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+        font-size: clamp(13px, 3vw, 15px);
+        font-weight: 500;
+        border: 1.5px solid #ffffff;
+        color: #ffffff;
+        border-radius: 9999px;
+        padding: 9px 0;
+        background: transparent;
+        transition: all 0.25s ease;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      /* Filter button width adjustments */
+      .filter-btn:first-child {
+        flex: 0.7;
+      }
+      .filter-btn:nth-child(2) {
+        flex: 0.9;
+      }
+      .filter-btn:last-child {
+        flex: 0.85;
+      }
+
+      .filter-btn.active {
+        background: #57e0a5;
+        border: none;
+        color: #0e121a;
+      }
+
+      /*
+        =========================================================
+        ✅ POLICY CARD CONTAINER
+        =========================================================
+      */
+    /* =========================================================
+   ✅ POLICY CARD CONTAINER (VERTICAL STACK)
+   ========================================================= */
+   .policy-card-container {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 60px 20px calc(180px + env(safe-area-inset-bottom)); /* ⬅️ gives space for nav + gap */
+  gap: 18px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  box-sizing: border-box;
+  height: 100vh;
+}
+
+
+
+.policy-card-container::-webkit-scrollbar {
+  display: none;
+}
+
+
+      /*
+        =========================================================
+        ✅ MAIN POLICY CARD (White)
+        =========================================================
+      */
+      .policy-card {
+  flex-shrink: 0;
+  width: calc(
+    100vw - 60px - env(safe-area-inset-left) - env(safe-area-inset-right)
+  );
+  max-width: 310px;
+  background: rgba(27, 32, 41, 0.85); /* ✅ solid darker grey */
+  border-radius: 18px;
+  padding: 20px 20px 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+  margin-top: 5px;
+  position: relative;
+  height: 475px;
+  overflow: hidden;
+  border: none; /* remove frosted/glass borders */
+}
+
+
+
+
+      /*
+        =========================================================
+        ✅ CARD HEADER CONTENT (Vehicle Info)
+        =========================================================
+      */
+      .card-header-content {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        right: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .licence-plate-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .licence-plate-img {
+        height: 38px; /* ⬅️ roughly same as the old plate height */
+        object-fit: contain;
+        border-radius: 6px;
+        display: block;
+      }
+
+      .licence-plate-wrapper {
+        position: relative;
+        display: inline-block;
+      }
+
+      .licence-plate-img {
+        height: 60px;
+        object-fit: contain;
+        border-radius: 6px;
+        display: block;
+      }
+
+      .plate-number {
+        position: absolute;
+        top: 50%;
+        left: 55%;
+        transform: translate(calc(-50% + 15px), -50%);
+        font-family: "UK Number Plate", "Inter", sans-serif;
+        font-size: 45px;
+        letter-spacing: 2px;
+        color: #000;
+        font-weight: 700;
+        text-shadow: 0 0 1px rgba(0, 0, 0, 0.3);
+        white-space: nowrap;
+        -webkit-text-size-adjust: none; /* ✅ prevents iOS auto-rescaling */
+        text-rendering: geometricPrecision; /* ✅ ensures pixel-perfect text */
+        transform-origin: center center; /* ✅ stabilizes position scaling */
+        will-change: transform; /* ✅ smooths rendering on mobile GPUs */
+      }
+
+      .licence-plate {
+        display: flex;
+        align-items: center;
+        height: 35px;
+        background-color: #fce200;
+        border: 2px solid #000;
+        border-radius: 6px;
+        padding: 0 5px;
+        font-family: "UK Number Plate", "Inter", sans-serif;
+        font-weight: 700;
+        font-size: 18px;
+        color: #000;
+      }
+
+      .gb-flag {
+        background-color: #00247d;
+        color: white;
+        font-size: 10px;
+        padding: 4px 5px;
+        margin-right: 5px;
+        height: 100%;
+        border-top-left-radius: 4px;
+        border-bottom-left-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .gb-flag span {
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .share-icon-btn {
+        background: #f5f5f5;
+        border: none;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .share-icon-btn svg {
+        width: 18px;
+        height: 18px;
+        stroke: #0e121a;
+      }
+
+      .share-icon-btn {
+        background: transparent; /* 🚫 no background */
+        border: none; /* 🚫 no border */
+        width: auto; /* lets image size control layout */
+        height: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0; /* removes extra clickable padding */
+      }
+
+      .share-icon-img {
+        width: 35px; /* tweak this for size balance */
+        height: 35px;
+        object-fit: contain;
+        display: block;
+      }
+
+      .vehicle-details {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-top: calc(env(safe-area-inset-top, 0px) + 10px);
+      }
+
+      .vw-logo {
+  width: 80px;
+  height: 80px;
+  background-image: url("https://1000logos.net/wp-content/uploads/2021/04/Volkswagen-logo.png");
+  background-size: 120%;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #ffffff;
+  border-radius: 13px;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+
+  /* ✅ Use safe-area insets to keep consistent spacing on all iPhones */
+  margin-left: calc(env(safe-area-inset-left));
+  
+}
+
+
+
+      .vehicle-text h2 {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 18.5px;
+        font-weight: 950;
+        color: #ffffff;
+        margin: 0;
+        line-height: 1.25;
+        transform: translateX(
+          -4px
+        ); /* keeps alignment consistent across iPhones */
+        white-space: normal; /* allows wrapping */
+        word-break: keep-all; /* prevents awkward breaks inside words */
+        overflow-wrap: break-word; /* ensures wrapping works across browsers */
+        max-width: 200px; /* ⬆️ was 180px — gives more space for longer names */
+
+        /* ✅ 2-line clamp with ellipsis */
+        display: -webkit-box;
+        -webkit-line-clamp: 2; /* show max 2 lines */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .vehicle-text p {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 16px;
+        color: #0e121a;
+        margin: 0;
+        font-weight: 500;
+      }
+
+      /*
+        =========================================================
+        ✅ GREY INNER CARD (Policy Dates) - FINAL FIX
+        =========================================================
+      */
+      .inner-grey-card {
+        position: absolute;
+        top: calc(218px - env(safe-area-inset-top) - 10px);
+        /* ⬆️ moved up consistently across all iPhones */
+        left: 20px;
+        right: 20px;
+        background-color: #f5f5f5;
+        border-radius: 20px;
+        padding: 20px 15px;
+        height: 140px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        box-sizing: border-box;
+        z-index: 1;
+
+      }
+
+      .expired-pill {
+        position: absolute;
+        top: -15px;
+        background-color: #ffffff;
+        border: 1px solid #7cb08a;
+        color: #7cb08a;
+        padding: 2px 12px;
+        border-radius: 9999px;
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      .time-duration-row {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        font-size: 14px;
+        color: #4a4a4a;
+        margin: 5px 0;
+        justify-content: center;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      .time-duration-row span {
+        flex-shrink: 0;
+        text-align: center;
+        font-weight: 500;
+        position: relative;
+        z-index: 5;
+        padding: 0 6px; /* ⬅️ tightened padding */
+      }
+
+      /* Dot on the right of "Start" */
+      .time-duration-row span:first-child::after {
+        content: "•";
+        position: absolute;
+        right: -4px; /* ⬅️ pulled closer to the pill */
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 10px;
+        color: #4a4a4a;
+        opacity: 0.7;
+      }
+
+      /* Dot on the left of "End" */
+      .time-duration-row span:last-child::before {
+        content: "•";
+        position: absolute;
+        left: -4px; /* ⬅️ pulled closer to the pill */
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 10px;
+        color: #4a4a4a;
+        opacity: 0.7;
+      }
+
+      .duration-pill-container {
+        position: relative;
+        flex-grow: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 4px; /* Slightly wider gap between Start/End */
+        height: 15px;
+        padding: 0 20px; /* ⬅️ Increased padding to extend dashed line */
+      }
+
+      .duration-pill-container::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 1px;
+        background: repeating-linear-gradient(
+          to right,
+          #4a4a4a 0,
+          #4a4a4a 2px,
+          transparent 2px,
+          transparent 4px
+        );
+        opacity: 0.4;
+        z-index: 1;
+      }
+
+      .duration-pill {
+        background-color: #1b1f2b;
+        color: #ffffff;
+        padding: 5px 12px; /* ⬅️ slightly narrower pill */
+        border-radius: 9999px;
+        font-weight: 100;
+        font-size: 12px;
+        z-index: 3;
+        white-space: nowrap;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      .policy-times-row {
+        position: relative; /* needed for the divider */
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        width: 100%;
+        margin-top: 15px;
+        /* MODIFICATION: Removed padding to allow content to move closer to the center */
+        padding: 0;
+      }
+
+      /* Vertical divider between the two time columns */
+      .policy-times-row::before {
+        content: "";
+        position: absolute;
+        top: 10%; /* slightly above the times */
+        bottom: 10%; /* slightly below the dates */
+        left: 50%; /* perfectly centered */
+        transform: translateX(-50%);
+        width: 1px;
+        background-color: rgba(0, 0, 0, 0.15); /* soft grey line */
+        border-radius: 1px; /* subtle rounding */
+      }
+
+      .policy-time-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        color: #0e121a;
+        /* ADDITION: Makes columns take up equal space */
+        flex-grow: 1;
+      }
+
+      .policy-time-col.left {
+        /* ADDITION: Pulls the left column content toward the center */
+        margin-right: 5px;
+      }
+
+      .policy-time-col.right {
+        /* ADDITION: Pulls the right column content toward the center */
+        margin-left: 5px;
+      }
+
+      .time-large {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 25px;
+        font-weight: 600;
+        line-height: 1;
+        margin: 0;
+      }
+
+      .time-large sup {
+        font-size: 14px;
+        font-weight: 600;
+        vertical-align: baseline; /* ⬅️ keeps AM on same line */
+        margin-left: 2px; /* ⬅️ adds slight spacing */
+        position: relative;
+        top: 0; /* ⬅️ ensures perfect alignment */
+      }
+
+      .date-small {
+        font-size: 14px; /* ⬅️ smaller, cleaner font size */
+        margin-top: 2px; /* was 5px */
+        align-self: center; /* ensures the date centers even if parent changes */
+        text-align: center;
+      }
+
+      .policy-progress {
+        width: 100%;
+        text-align: center;
+        margin-top: 10px; /* spacing below dates */
+      }
+
+      .policy-progress-text {
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        font-size: 13px;
+        color: #0e121a;
+        margin: 0 0 6px 0;
+      }
+
+      .policy-progress-text strong {
+        font-family: "TT Norms Pro Bold", "tt norms pro regular",
+          "Playfair Display", serif;
+        font-weight: 700;
+        color: #000; /* ⬛ darker text for emphasis */
+      }
+
+      .progress-bar {
+        width: 85%; /* ⬅️ shorter bar that aligns visually with the text */
+        height: 8px;
+        background-color: #e0e0e0;
+        border-radius: 9999px;
+        overflow: hidden;
+        margin: 0 auto; /* ⬅️ centers it perfectly under the text */
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #57e0a5, #57b4f0, #a157f0);
+        transition: width 0.4s ease;
+      }
+
+      /*
+        =========================================================
+        ✅ BUTTON STYLES (Fixed to bottom of card)
+        =========================================================
+      */
+      .card-footer-buttons {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        right: 20px;
+      }
+
+      .card-btn {
+        font-family: "Inter", sans-serif;
+        font-weight: 500;
+        font-size: 15px;
+        padding: 12px 15px;
+        border-radius: 9999px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        flex-shrink: 0;
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+      }
+
+      @font-face {
+        font-family: "TT Norms Pro Serif DemiBold";
+        src: url("./TT Norms Pro Serif Trial DemiBold.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "UK Number Plate";
+        src: url("./UKNumberPlate.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "tt norms pro regular";
+        src: url("./tt-norms-pro-regular.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "TT Norms Pro Bold";
+        src: url("./tt-norms-pro-bold.ttf") format("truetype");
+        font-weight: 700;
+        font-style: normal;
+      }
+
+      /* Documents & Buy Again Buttons (Primary Style) */
+      .card-btn-primary {
+        flex: 1;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        background-color: #0e121a;
+        color: #ffffff;
+        border: none;
+      }
+
+      /* View Policy Information Button (Secondary Style) */
+      .card-btn-secondary {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        width: auto;
+        bottom: 15px;
+        background-color: transparent;
+        color: #0e121a;
+        border: 1.5px solid #0e121a;
+        font-weight: 500;
+        font-size: 15px;
+        border-radius: 9999px;
+        padding: 12px 15px;
+        text-align: center;
+        box-sizing: border-box;
+        transition: all 0.25s ease;
+      }
+
+      /*
+        =========================================================
+        ✅ NAVBAR
+        =========================================================
+      */
+      .nav-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100px; /* ⬆️ increased from 85px for a taller bar */
+        background: linear-gradient(
+          90deg,
+          rgba(17, 20, 31, 0.6) 0%,
+          rgba(27, 31, 46, 0.6) 50%,
+          rgba(43, 33, 66, 0.6) 100%
+        );
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        border-top-left-radius: 30px;
+        border-top-right-radius: 30px;
+        backdrop-filter: blur(25px) saturate(150%);
+        -webkit-backdrop-filter: blur(25px) saturate(150%);
+        padding-bottom: calc(
+          env(safe-area-inset-bottom) + 5px
+        ); /* ✅ extra safe inset space */
+        box-sizing: border-box;
+        z-index: 20;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start; /* ensures icons start at same height */
+        gap: 10px; /* keep text aligned */
+        color: #bcbec6;
+        font-size: 13px;
+        text-align: center;
+        text-decoration: none;
+        height: 70px; /* ⬅️ guarantees same total height for all */
+      }
+
+      .nav-item .nav-icon {
+        width: 32px; /* ✅ make icon bigger */
+        height: 32px; /* ✅ make icon bigger */
+        flex-shrink: 0; /* ✅ prevents icon from affecting text spacing */
+        object-fit: contain;
+        filter: brightness(0) saturate(100%) invert(85%) sepia(0%) saturate(0%)
+          hue-rotate(202deg) brightness(90%) contrast(86%);
+      }
+
+      .nav-item span {
+        font-size: inherit; /* ✅ text stays same */
+        line-height: 1; /* ✅ prevents vertical shifting */
+      }
+
+      .nav-icon-wrapper {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .nav-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+        opacity: 0.9;
+        vertical-align: middle; /* fixes baseline shift */
+      }
+
+      .nav-item svg {
+        width: 24px;
+        height: 24px;
+        opacity: 0.9;
+        stroke-width: 2;
+      }
+
+      /* Top row holds Policies and Log Incident side by side */
+      /* Fixes alignment: keeps Policies exactly where it was */
+      .header-top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-right: calc(env(safe-area-inset-right) + 20px);
+        margin-top: calc(env(safe-area-inset-top) + 8px);
+      }
+
+      /* INCIDENT MODAL OVERLAY */
+      .incident-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        z-index: 999;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+
+      /* Visible state */
+      .incident-modal.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* White card that slides down */
+      .incident-card {
+        background: #ffffff;
+        border-radius: 28px 28px 0 0;
+        width: 100%;
+        max-width: 500px;
+        padding: 25px 24px 40px;
+        box-sizing: border-box;
+        box-shadow: 0 -2px 30px rgba(0, 0, 0, 0.2);
+
+        /* ✅ Start hidden above screen */
+        transform: translateY(-120%);
+        transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1.2);
+      }
+
+      .incident-modal.active .incident-card {
+        /* ✅ Slides down into view */
+        transform: translateY(0);
+      }
+
+      /* Slide down when active */
+      .incident-modal.active .incident-card {
+        transform: translateY(0);
+      }
+
+      /* Close button */
+      .close-btn {
+        font-family: "tt norms pro regular", sans-serif;
+        font-size: 15px;
+        color: #0e121a;
+        border: 1.5px solid #0e121a;
+        background: transparent;
+        border-radius: 9999px;
+        padding: 7px 18px;
+        float: right;
+        cursor: pointer;
+      }
+
+      /* Title & subtitle */
+      .incident-title {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 21px;
+        color: #0e121a;
+        margin-top: 25px;
+        margin-bottom: 8px;
+      }
+
+      .incident-subtitle {
+        font-family: "tt norms pro regular", sans-serif;
+        color: #4a4a4a;
+        font-size: 15px;
+        margin: 0 0 20px 0;
+      }
+
+      /* Info section */
+      .incident-info {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .info-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .icon-box {
+        background: #292b40;
+        border-radius: 10px;
+        min-width: 34px;
+        min-height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .icon-box img {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+      }
+
+      .info-row p {
+        font-family: "tt norms pro regular", sans-serif;
+        color: #0e121a;
+        font-size: 14.8px;
+        line-height: 1.45;
+        margin: 0;
+      }
+
+      /* Buttons section */
+      .incident-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 26px;
+      }
+
+      .btn-emergency {
+        background-color: #57e0a5;
+        border: none;
+        border-radius: 9999px;
+        padding: 14px 0;
+        font-family: "TT Norms Pro Bold", sans-serif;
+        font-size: 15.5px;
+        color: #0e121a;
+        cursor: pointer;
+      }
+
+      .btn-log {
+        background-color: #0e121a;
+        color: #ffffff;
+        border: none;
+        border-radius: 9999px;
+        padding: 14px 0;
+        font-family: "tt norms pro regular", sans-serif;
+        font-size: 15.5px;
+        cursor: pointer;
+      }
+
+      .header-top-row h1 {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-size: 32px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0;
+        margin-left: calc(
+          env(safe-area-inset-left) + 20px
+        ); /* ✅ same as before */
+      }
+
+      /* Log Incident button — now includes gear icon */
+      .log-incident-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        font-size: 14.5px;
+        font-weight: 500;
+        color: #57e0a5;
+        background: transparent;
+        border: 1.5px solid #57e0a5;
+        border-radius: 9999px;
+        padding: 7px 14px;
+        cursor: pointer;
+        line-height: 1;
+        transition: all 0.25s ease;
+      }
+
+      .log-incident-btn svg {
+        width: 16px;
+        height: 16px;
+        stroke: #57e0a5;
+      }
+
+      .log-incident-btn:hover {
+        background-color: rgba(87, 224, 165, 0.08);
+        transform: scale(1.03);
+      }
+
+      /* Dimmed overlay */
+      .loading-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55); /* dim the background */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        transition: opacity 3s ease;
+      }
+
+
+/* =========================================================
+   ✅ QUOTE REFERENCE BOX (Under inner grey card)
+   ========================================================= */
+   .quote-reference-box {
+  background-color: transparent;
+  text-align: center;
+  margin-top: 12px;
+}
+
+.quote-label {
+  font-family: "tt norms pro regular", "Playfair Display", serif;
+  font-size: 13.5px;
+  color: #9ef3b9;
+  margin: 0;
+}
+
+.quote-number {
+  font-family: "TT Norms Pro Bold", "Playfair Display", serif;
+  font-size: 15px;
+  color: #57e0a5;
+  margin: 4px 0 0;
+  letter-spacing: 0.5px;
+}
+
+/* =========================================================
+   ✅ PRICE + BUY BUTTON ROW
+   ========================================================= */
+.quote-purchase-row {
+  margin-top: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(90deg, rgba(27, 32, 41, 0.85), rgba(27, 32, 41, 0.85));
+  border-radius: 16px;
+  padding: 12px 18px;
+}
+
+.quote-price {
+  font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+  font-size: 20px;
+  color: #ffffff;
+  margin: 0;
+}
+
+.quote-buy-btn {
+  font-family: "tt norms pro regular", "Playfair Display", serif;
+  background-color: #57e0a5;
+  color: #0e121a;
+  border: none;
+  border-radius: 9999px;
+  padding: 8px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.quote-buy-btn:hover {
+  transform: scale(1.04);
+}
+
+
+      /* The green circular loader */
+      .spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid transparent;
+        border-top-color: #57e0a5;
+        border-right-color: #57e0a5;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Fade-out effect */
+      .loading-overlay.fade-out {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .nav-item.active {
+        color: #5cf0a3;
+      }
+
+      .sub-header {
+        margin-left: calc(env(safe-area-inset-left) + 20px);
+        margin-top: 12px;
+      }
+
+      /* both lines use the tt norms pro regular font */
+      .sub-header h2,
+      .sub-header h3 {
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        color: #ffffff;
+        margin: 0;
+        line-height: 1.25;
+      }
+
+      /* Hello Brian! */
+      .sub-header h2 {
+        font-size: 20px;
+        font-weight: 600;
+      }
+
+      /* make Brian! bold */
+      .sub-header h2 strong {
+        font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+        font-weight: 700;
+      }
+
+      /* Happy Monday */
+      .sub-header h3 {
+        font-size: 15px;
+        font-weight: 500;
+        color: #d0d0d0; /* subtle contrast */
+        margin-top: 4px;
+      }
+
+      /* =========================================================
+   ✅ BOTTOM-LEFT PRICE TEXT ON MAIN CARD
+   ========================================================= */
+  /* =========================================================
+   ✅ PRICE + BUY BUTTON (Bottom Row on Main Card)
+   ========================================================= */
+.card-bottom-row {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 20px);
+  left: 22px;
+  right: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* =========================================================
+   ✅ PRICE + BUY BUTTON (Bottom Row on Main Card)
+   ========================================================= */
+ 
+
+.card-price-bottom {
+  font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+  font-size: 32px;             /* ✅ match Buy button font size */
+  font-weight: 700;            /* ✅ same visual weight */
+  color: #ffffff;
+  letter-spacing: 0.3px;
+  margin: 0;
+  line-height: 1;              /* ✅ prevents extra vertical padding */
+}
+
+
+.buy-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: #75ef9d;
+  border: 2px solid #bdf5de;
+  border-radius: 9999px;
+  padding: 10px 38px;
+  font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0e121a;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.buy-btn:hover {
+  transform: scale(1.03);
+  background-color: #52d99f; /* subtle hover tint */
+}
+
+
+.small-card-header {
+  font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif; /* same as main header */
+  font-size: 15px; /* slightly smaller than 'Policies' title */
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  line-height: 1.2;
+}
+
+
+.buy-arrow-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #0e121a;
+  border-radius: 50%;
+}
+
+/* =========================================================
+   ✅ QUOTE REFERENCE PILL (Above price + buy button)
+   ========================================================= */
+   .quote-reference-pill {
+  position: absolute;
+  top: 370px; /* or calc(218px + 140px + 20px) */
+  left: 20px;
+  right: 20px;
+  display: inline-flex;
+  align-items: baseline;         /* ✅ aligns by text baseline */
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #57e0a5;
+  border-radius: 9999px;
+  padding: 10px 18px;
+  background: transparent;
+  line-height: 1;
+}
+
+/* Label: TT Norms Pro Serif DemiBold */
+.quote-label {
+  font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #57e0a5;
+  line-height: 1;
+}
+
+/* Number: tt norms pro regular */
+.quote-number {
+  font-family: "tt norms pro regular", "Playfair Display", serif;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: #57e0a5;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  position: relative;
+  top: -0.5px; /* ✅ micro nudge upward for perfect visual baseline */
+}
+
+/* =========================================================
+   ✅ SINGLE RECENT CAR ROW (inside small card)
+   ========================================================= */
+   .recent-car {
+  position: absolute;            /* ⬅️ lets you anchor it inside the small card */
+  left: 20px;                    /* aligns with header */
+  bottom: 18px;                  /* ⬅️ reasonable gap from the card’s bottom edge */
+  background: #464972;
+  border-radius: 12px;
+  padding: 0 12px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 92%;
+  max-width: 200px;
+  height: 65px;
+  box-sizing: border-box;
+}
+
+
+.car-logo {
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  background-color: #ffffff;
+  background-size: 75%;
+  background-repeat: no-repeat;
+  background-position: center;
+  flex-shrink: 0;
+  margin-left: 0;          /* ⬅️ ensure no offset */
+}
+
+.car-logo.vw {
+  background-image: url("https://upload.wikimedia.org/wikipedia/commons/6/6d/Volkswagen_logo_2019.svg");
+}
+
+.car-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 130px;
+  min-width: 0;
+}
+
+
+
+.car-info .plate {
+  background: #f4c842;
+  font-family: "UK Number Plate", "Inter", sans-serif;
+  color: #000;
+  font-weight: 700;
+  border: 0.8px solid #000;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin-bottom: 8px; /* ⬅️ increased from 3px for better spacing */
+}
+
+
+.car-info p {
+  font-family: "tt norms pro regular", "Playfair Display", serif;
+  color: #ffffff;
+  font-size: 12.5px;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+
+
+
+
+
+.buy-arrow-circle .arrow {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0e121a;
+  line-height: 1;
+}
+
+.policy-card.small-card {
+  width: var(--card-width);
+  max-width: var(--card-max-width);
+  padding: 20px 20px 10px;
+  border-radius: 18px;
+  margin-left: auto;
+  margin-right: auto;
+
+  /* ✅ reduce height */
+  height: 180px; 
+  margin-top: -5vh;/* try 160px or 150px if you want it shorter */
+}
+
+/* ✅ Enter Reg bar — matches screenshot 1:1 */
+/* ✅ Enter Reg bar */
+.enter-reg-bar {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  width: 100%;
+  height: 60px;
+  margin-top: 30px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Left UK flag section */
+.reg-flag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #3c7bf3;
+  color: #ffffff;
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+
+  font-weight: 600;
+  font-size: 14px;
+  width: 65px;
+  height: 100%;
+}
+
+.reg-flag img {
+  height: 23%;
+  border-radius: 2px;
+  margin-bottom: 2px;
+}
+
+/* ✅ Input area – center perfectly, respect camera width */
+.reg-input {
+  flex-grow: 1;
+  text-align: center;
+  border: none;
+  background: transparent;
+
+  /* Same UK plate font for style */
+  font-family: "UK Number Plate", "Inter", sans-serif;
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  outline: none;
+  min-width: 0;
+
+  /* ✅ Light gray tone to match screenshot */
+  color: rgba(200, 200, 200, 0.45);
+
+  /* ✅ Keep text crisp across iPhones */
+  -webkit-text-size-adjust: none;
+  text-rendering: geometricPrecision;
+}
+
+
+
+/* ✅ Right camera button box */
+.camera-btn {
+  flex-shrink: 0;
+  background: #75f8a2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 65px; /* ⬅️ Fixed width so it's always visible */
+  height: 100%;
+  border-top-right-radius: 14px;
+  border-bottom-right-radius: 14px;
+
+  border-top-left-radius: 14px;
+  border-bottom-left-radius: 14px;
+}
+
+.camera-btn svg {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+/* ✅ Modal Overlay */
+.custom-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+/* ✅ Active (visible) state */
+.custom-modal.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ✅ Modal Content Box */
+.custom-modal-content {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px 25px 24px;
+  width: 85%;
+  max-width: 380px;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+  text-align: left;
+  font-family: "Inter", sans-serif;
+}
+
+/* ✅ Heading */
+.custom-modal-content h2 {
+  margin: 0 0 12px;
+  color: #0e121a;
+  font-size: 18px;
+  font-weight: 700;
+  font-family: "TT Norms Pro Serif DemiBold", "Playfair Display", serif;
+
+}
+
+/* ✅ Body text */
+.custom-modal-content p {
+  color: #7a7a78;
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 0 0 26px;
+}
+
+/* ✅ OK Button */
+.custom-modal-content button {
+  display: block;
+  width: 100%;
+  background: #0e121a;
+  color: white;
+  border: none;
+  border-radius: 9999px;
+  padding: 14px 0;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+.custom-modal-content button:hover {
+  background: #1e2533;
+}
+
+.small-decimal {
+  font-size: 0.6em;   /* smaller relative to main number */
+  vertical-align: bottom; /* lifts it slightly for balance */
+  position: relative;
+  top: -2px;           /* fine-tunes vertical alignment */
+}
+
+
+
+
+
+/* Ensure both cards share exact width logic */
+.policy-card,
+.policy-card.small-card {
+  --card-width: calc(
+    100vw - 60px - env(safe-area-inset-left) - env(safe-area-inset-right)
+  );
+  --card-max-width: 310px;
+  width: var(--card-width);
+  max-width: var(--card-max-width);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+      /* 🔹 Smooth fade + slide transition */
+      /* 🔹 Faster fade + slide transition (0.2s instead of 0.35s) */
+      .page-exit {
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+
+      body {
+        opacity: 0;
+        transform: translateX(10px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+
+      body.loaded {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      /* Match your background to prevent flash */
+      html {
+        background-color: #1c202b;
+      }
+
+      .nav-item.active svg {
+        stroke: #5cf0a3;
+      }
+
+      .goshare-item {
+        margin-top: -6px; /* lift the whole block */
+      }
+
+      /* Optionally lift icon and text separately */
+      .goshare-item .nav-icon {
+        margin-bottom: 4px; /* tighten spacing if needed */
+      }
+
+      .goshare-item span {
+        margin-top: -9px; /* lift label slightly */
+      }
+
+      /* Lift the Quotes icon + text upward */
+      .quotes-item {
+        margin-top: -16px; /* same lift as GoShare */
+      }
+
+      /* Optional: fine-tune icon + text inside */
+      .quotes-item .nav-icon {
+        width: 37px; /* same scale as your GoShare icon */
+        height: 37px;
+        margin-bottom: 4px;
+        filter: brightness(0) saturate(100%) invert(84%) sepia(20%) saturate(749%)
+    hue-rotate(92deg) brightness(105%) contrast(97%);
+      }
+
+      .quotes-item span {
+        margin-top: -8px;
+      }
+
+      /* Lift the Home icon + label upward */
+      .home-item {
+        margin-top: -1px; /* same adjustment applied to GoShare & Quotes */
+      }
+
+      /* Icon sizing */
+      .home-item .nav-icon {
+        width: 26px; /* matches others */
+        height: 26px;
+        margin-bottom: 4px;
+
+        filter: brightness(0) saturate(100%) invert(85%) sepia(0%) saturate(0%)
+    hue-rotate(202deg) brightness(90%) contrast(86%);
+        
+      }
+
+      /* Text fine-tuning */
+      .home-item span {
+        margin-top: -5px;
+      }
+
+      /* Lift Policies icon + text so it aligns perfectly */
+      .policies-item {
+        margin-top: -1px; /* same lift as Quotes & GoShare */
+      }
+
+      .policies-item .nav-icon {
+        width: 25px;
+        height: 25px;
+        margin-bottom: 4px;
+      }
+
+      .policies-item span {
+        margin-top: -3.5px;
+      }
+
+      * {
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="app-header">
+      <div class="header-top-row">
+        <h1>Your quotes</h1>
+       
+      </div>
+
+      <img src="./underline.png" alt="underline" class="header-underline" />
+
+      
+
+    <div class="loading-overlay">
+      <div class="spinner"></div>
+    </div>
+
+  
+
+      
+
+        
+
+    <div class="policy-card-container">
+       
+        <div class="policy-card small-card">
+            <h2 class="small-card-header">Need a new quote?</h2>
+          
+          
+            <div class="enter-reg-bar">
+                <div class="reg-flag">
+                  <img src="https://upload.wikimedia.org/wikipedia/en/a/ae/Flag_of_the_United_Kingdom.svg" alt="UK Flag">
+                  <span>UK</span>
+                </div>
+                <input type="text" class="reg-input" placeholder="ENTER REG" disabled>
+                <div class="camera-btn">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="black">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M4 7h3l2-3h6l2 3h3a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2z" />
+                    <circle cx="12" cy="13" r="3" />
+                  </svg>
+                </div>
+              </div>
+              
+              
+          
+            <div class="recent-car">
+              <div class="car-logo vw"></div>
+              <div class="car-info">
+                <div class="plate">KX10YCC</div>
+                <p>VOLKSWAGEN GOLF</p>
+              </div>
+            </div>
+          </div>
+          
+          
+          
+       
+        <div class="policy-card">
+          <div class="card-header-content">
+            <div class="licence-plate-row">
+              <div class="licence-plate-wrapper">
+                <img
+                  src="./pplate.png"
+                  alt="License Plate"
+                  class="licence-plate-img"
+                />
+                <span class="plate-number">KX10YCC</span>
+              </div>
+            </div>
+      
+            <div class="vehicle-details">
+              <div class="vw-logo"></div>
+              <div class="vehicle-text">
+                <h2>VOLKSWAGEN GOLF S (80)</h2>
+              </div>
+            </div>
+          </div>
+      
+          <div class="inner-grey-card">
+            <div class="time-duration-row">
+              <span>Start</span>
+              <div class="duration-pill-container">
+                <div class="duration-pill">2 weeks</div>
+              </div>
+              <span>End</span>
+            </div>
+      
+            <div class="policy-times-row">
+              <div class="policy-time-col left">
+                <p class="time-large">10:14<sup>AM</sup></p>
+                <p class="date-small">WED 17/09</p>
+              </div>
+      
+              <div class="policy-time-col right">
+                <p class="time-large">10:14<sup>AM</sup></p>
+                <p class="date-small">THU 02/10</p>
+              </div>
+            </div>
+          </div>
+          <!-- ✅ End of inner-grey-card -->
+      
+          <!-- ✅ Quote Reference Pill (inside main card, below grey card) -->
+          <div class="quote-reference-pill">
+            <span class="quote-label">Quote Reference</span>
+            <span class="quote-number">16312-25112-24161</span>
+          </div>
+      
+          <!-- ✅ Price + Buy button row (inside main card) -->
+          <div class="card-bottom-row">
+            <p class="card-price-bottom">£284.<span class="small-decimal">93</span></p>
+
+            <button class="buy-btn">
+              <span>Buy</span>
+              <span class="buy-arrow-circle">
+                <span class="arrow">→</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+          <!-- ✅ Start Time Updated Modal -->
+<div class="custom-modal" id="startTimeModal">
+  <div class="custom-modal-content">
+    <h2>Start time updated</h2>
+    <p>
+      The start date you originally selected has already passed, so we’ve set your policy to
+      begin immediately. If you’d like to choose a different start time, you can edit it before
+      proceeding.
+    </p>
+    <button id="modalOkBtn">OK</button>
+  </div>
+</div>
+
+         
+  
+
+<!-- ✅ FIXED NAVBAR -->
+<div class="nav-bar">
+  <div class="nav-item home-item">
+    <img src="./house.png" alt="Home" class="nav-icon" />
+    <span>Home</span>
+  </div>
+
+  <div
+    class="nav-item quotes-item"
+    onclick="smoothNavigate(event, './quotes.html')"
+  >
+    <img src="./car.png" alt="Quotes" class="nav-icon" />
+    <span>Quotes</span>
+  </div>
+
+  <div
+    class="nav-item policies-item"
+    onclick="smoothNavigate(event, './index1.html')"
+  >
+    <img src="./policies.png" alt="Policies" class="nav-icon" />
+    <span>Policies</span>
+  </div>
+
+  <div
+    class="nav-item goshare-item"
+    onclick="smoothNavigate(event, './goshare.html')"
+  >
+    <img src="./share2.png" alt="Share" class="nav-icon" />
+    <span>GoShare</span>
+  </div>
+
+  <div class="nav-item" onclick="smoothNavigate(event, './menu.html')">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      stroke="#bcbec6"
+      viewBox="0 0 24 24"
+    >
+      <line x1="4" y1="6" x2="20" y2="6" />
+      <line x1="4" y1="12" x2="20" y2="12" />
+      <line x1="4" y1="18" x2="20" y2="18" />
+    </svg>
+    <span>Menu</span>
+  </div>
+</div>
+
+<script>
+  window.addEventListener("load", () => {
+    /* ------------------ FADE-IN / LOADING ------------------ */
+    requestAnimationFrame(() => document.body.classList.add("loaded"));
+    const overlay = document.querySelector(".loading-overlay");
+    if (overlay) {
+      overlay.classList.add("fade-out");
+      setTimeout(() => overlay.remove(), 400);
+    }
+
+    /* ------------------ BUY BUTTON ------------------ */
+    const buyBtn = document.querySelector(".buy-btn");
+    const modal = document.getElementById("startTimeModal");
+    const modalOkBtn = document.getElementById("modalOkBtn");
+
+    if (buyBtn) {
+      buyBtn.addEventListener("click", () => {
+        const overlay = document.createElement("div");
+        overlay.classList.add("loading-overlay");
+        const spinner = document.createElement("div");
+        spinner.classList.add("spinner");
+        overlay.appendChild(spinner);
+        document.body.appendChild(overlay);
+
+        setTimeout(() => {
+          overlay.classList.add("fade-out");
+          setTimeout(() => {
+            overlay.remove();
+            modal.classList.add("active");
+          }, 400);
+        }, 10000);
+      });
+    }
+
+    if (modalOkBtn) modalOkBtn.addEventListener("click", () => modal.classList.remove("active"));
+
+    /* ------------------ NAVIGATION BUTTONS ------------------ */
+    const documentsButton = document.querySelector(".card-btn.card-btn-primary");
+    if (documentsButton) {
+      documentsButton.addEventListener("click", (e) => smoothNavigate(e, "./index2.html"));
+    }
+
+    const policyButton = document.querySelector(".card-btn.card-btn-secondary");
+    if (policyButton) {
+      policyButton.addEventListener("click", (e) => {
+        e.preventDefault();
+        document.body.classList.remove("loaded");
+        document.body.classList.add("page-exit");
+        setTimeout(() => (window.location.href = "./index.html"), 200);
+      });
+    }
+
+    /* ------------------ INCIDENT MODAL ------------------ */
+    const logIncidentBtn = document.querySelector(".log-incident-btn");
+    const incidentModal = document.getElementById("incidentModal");
+    const closeIncident = document.getElementById("closeIncident");
+
+    if (logIncidentBtn && incidentModal) {
+      logIncidentBtn.addEventListener("click", () => incidentModal.classList.add("active"));
+    }
+    if (closeIncident && incidentModal) {
+      closeIncident.addEventListener("click", () => incidentModal.classList.remove("active"));
+    }
+
+    /* ------------------ PREMIUM ------------------ */
+    const premium = localStorage.getItem("premium");
+    if (premium) {
+      const formatted = parseFloat(premium).toFixed(2);
+      const [pounds, pence] = formatted.split(".");
+      const priceEl = document.querySelector(".card-price-bottom");
+      if (priceEl) {
+        priceEl.innerHTML = `£${pounds}.<span class="small-decimal">${pence}</span>`;
+        console.log(`💷 Updated premium: £${pounds}.${pence}`);
+      }
+    }
+
+    /* ------------------ VEHICLE REG ------------------ */
+    const reg = localStorage.getItem("vehicleReg");
+    if (reg) {
+      document.querySelectorAll(".plate, .plate-number").forEach((el) => (el.textContent = reg));
+    }
+
+    /* ------------------ CAR NAME ------------------ */
+    const car = localStorage.getItem("car");
+    if (car) {
+      document
+        .querySelectorAll(".vehicle-text h2, .car-info p")
+        .forEach((el) => (el.textContent = car.toUpperCase()));
+    }
+
+    /* ------------------ LOGOS ------------------ */
+    const make = localStorage.getItem("make");
+    const logoMap = {
+      volkswagen: "https://1000logos.net/wp-content/uploads/2021/04/Volkswagen-logo.png",
+      audi: "https://1000logos.net/wp-content/uploads/2017/04/Audi-Logo-1995.png",
+      bmw: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/BMW_logo_%28gray%29.svg/2048px-BMW_logo_%28gray%29.svg.png",
+      mercedes: "https://1000logos.net/wp-content/uploads/2016/10/Mercedes-Benz-Logo-2009.png",
+      jaguar: "https://www.designyourway.net/blog/wp-content/uploads/2023/06/Jaguar-logo.jpg",
+      ford: "https://1000logos.net/wp-content/uploads/2017/02/Ford-Logo-2003.png",
+      vauxhall: "https://1000logos.net/wp-content/uploads/2021/10/Vauxhall-logo.png",
+      toyota: "https://1000logos.net/wp-content/uploads/2018/02/Toyota-Logo-2005.png",
+      nissan: "https://1000logos.net/wp-content/uploads/2018/02/Nissan-logo-2001.png",
+      kia: "https://1000logos.net/wp-content/uploads/2021/05/Kia-Logo-2021.png",
+      peugeot: "https://1000logos.net/wp-content/uploads/2017/05/Peugeot-Logo-2010.png",
+      honda: "https://1000logos.net/wp-content/uploads/2018/02/Honda-logo-2000.png",
+      hyundai: "https://1000logos.net/wp-content/uploads/2018/04/Hyundai-logo-1990.png",
+      renault: "https://1000logos.net/wp-content/uploads/2017/05/Renault-logo.png",
+      seat: "https://1000logos.net/wp-content/uploads/2017/05/SEAT-Logo-2012.png",
+      skoda: "https://1000logos.net/wp-content/uploads/2017/05/Skoda-logo.png",
+    };
+
+    const logoScaleMapLarge = {
+      jaguar: "85%",
+      ford: "90%",
+      kia: "95%",
+      peugeot: "105%",
+      mercedes: "115%",
+      volkswagen: "120%",
+      audi: "120%",
+      bmw: "120%",
+      toyota: "110%",
+      renault: "100%",
+      nissan: "105%",
+      hyundai: "105%",
+      honda: "115%",
+      vauxhall: "110%",
+      seat: "100%",
+      skoda: "105%",
+    };
+
+    const logoScaleMapSmall = {
+      jaguar: "75%",
+      ford: "80%",
+      kia: "85%",
+      peugeot: "90%",
+      mercedes: "95%",
+      volkswagen: "100%",
+      audi: "100%",
+      bmw: "100%",
+      toyota: "95%",
+      renault: "90%",
+      nissan: "90%",
+      hyundai: "90%",
+      honda: "95%",
+      vauxhall: "95%",
+      seat: "90%",
+      skoda: "90%",
+    };
+
+    function setCarLogo(selector, scaleMap) {
+      const logoDiv = document.querySelector(selector);
+      if (!logoDiv) return;
+      if (make) {
+        const lowerMake = make.toLowerCase();
+        const logoUrl = logoMap[lowerMake] || logoMap["volkswagen"];
+        const logoSize = scaleMap[lowerMake] || "100%";
+        logoDiv.style.backgroundImage = `url('${logoUrl}')`;
+        logoDiv.style.backgroundRepeat = "no-repeat";
+        logoDiv.style.backgroundPosition = "center";
+        logoDiv.style.backgroundColor = "#ffffff";
+        logoDiv.style.backgroundSize = logoSize;
+      }
+    }
+
+    setCarLogo(".vw-logo", logoScaleMapLarge);
+    setCarLogo(".car-logo", logoScaleMapSmall);
+  });
+
+  /* ✅ ✅ GLOBAL smoothNavigate (required for nav bar onclick) */
+  function smoothNavigate(event, targetUrl) {
+    event.preventDefault();
+    document.body.classList.remove("loaded");
+    document.body.classList.add("page-exit");
+    setTimeout(() => (window.location.href = targetUrl), 200);
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const startTimeRaw = localStorage.getItem("start_time");
+    const endTimeRaw = localStorage.getItem("end_time");
+
+    function formatTimeAndDate(isoString) {
+      if (!isoString) return { time: "", date: "" };
+
+      const date = new Date(isoString);
+
+      let hours = date.getHours();
+      const minutes = date.getMinutes().toString().padStart(2, "0");
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12 || 12;
+
+      const time = `${hours}:${minutes}<sup>${ampm}</sup>`;
+
+      const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      const dayName = days[date.getDay()];
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const dateText = `${dayName} ${day}/${month}`;
+
+      return { time, date: dateText };
+    }
+
+    const start = formatTimeAndDate(startTimeRaw);
+    const end = formatTimeAndDate(endTimeRaw);
+
+    const startTimeEl = document.querySelector(".policy-time-col.left .time-large");
+    const startDateEl = document.querySelector(".policy-time-col.left .date-small");
+    if (startTimeEl) startTimeEl.innerHTML = start.time;
+    if (startDateEl) startDateEl.textContent = start.date;
+
+    const endTimeEl = document.querySelector(".policy-time-col.right .time-large");
+    const endDateEl = document.querySelector(".policy-time-col.right .date-small");
+    if (endTimeEl) endTimeEl.innerHTML = end.time;
+    if (endDateEl) endDateEl.textContent = end.date;
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const duration = localStorage.getItem("duration");
+    const durationEl = document.querySelector(".duration-pill");
+
+    if (durationEl && duration) {
+      durationEl.textContent = duration;
+    }
+  });
+</script>
+
+  
+  </body>
+</html>

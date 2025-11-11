@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#1c202b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Your Policies" />
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PWA Policies Screen (Simplified)</title>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@700&display=swap");
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        background-color: #1c202b;
+        font-family: "Inter", sans-serif;
+        color: white;
+        overflow: hidden; /* prevent body scroll, content scrolls instead */
+      }
+
+      body {
+        background-image: url("./back.png");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        display: flex;
+        flex-direction: column;
+        opacity: 0;
+        transform: translateX(10px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        min-height: 100vh;
+      }
+
+      body.loaded {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      /* ✅ Scrollable content wrapper */
+      .scroll-container {
+        flex: 1;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 140px; /* space for navbar */
+      }
+
+      .scroll-container::-webkit-scrollbar {
+        display: none; /* hide scrollbar on mobile/webkit */
+      }
+
+      .app-header {
+        padding: calc(env(safe-area-inset-top) + 8px) 0 0;
+        text-align: left;
+        z-index: 10;
+      }
+
+      .header-top-row {
+        display: flex;
+        align-items: center;
+        margin-top: calc(env(safe-area-inset-top) + 8px);
+      }
+
+      .app-logo {
+        height: 45px;
+        width: auto;
+        margin-left: calc(env(safe-area-inset-left) + 20px);
+        margin-top: calc(-10px + env(safe-area-inset-top) * 0.1);
+        display: block;
+        object-fit: contain;
+      }
+
+      .sub-header {
+        margin-left: calc(env(safe-area-inset-left) + 20px);
+        margin-top: 12px;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      .sub-header h2,
+      .sub-header h3 {
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        color: #ffffff;
+        margin: 0;
+        line-height: 1.25;
+      }
+
+      .sub-header h2 {
+        font-size: 14.5px;
+        font-weight: 400;
+      }
+
+      .sub-header h3 {
+        font-size: 15px;
+        font-weight: 500;
+        color: #d0d0d0;
+        margin-top: 4px;
+      }
+
+      @font-face {
+        font-family: "tt norms pro regular";
+        src: url("./tt-norms-pro-regular.ttf") format("truetype");
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "TT Norms Pro Bold";
+        src: url("./tt-norms-pro-bold.ttf") format("truetype");
+        font-weight: 700;
+        font-style: normal;
+      }
+
+      .goshare-banner {
+        display: block;
+        width: calc(100% - 40px);
+        margin: 25px auto 35px;
+        border-radius: 22px;
+        object-fit: cover;
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.35);
+      }
+
+      .policy-card {
+        background: rgba(27, 32, 41, 0.85);
+        border-radius: 18px;
+        padding: 20px 20px 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+        position: relative;
+        height: 205px;
+        overflow: hidden;
+        border: none;
+        margin-top: calc(-28px + env(safe-area-inset-top) * 0.3);
+        margin-left: calc(env(safe-area-inset-left) + 20px);
+        margin-right: calc(env(safe-area-inset-right) + 20px);
+      }
+
+      .goshare-info {
+        padding: 2px 10px;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+        color: #ffffff;
+      }
+
+      .goshare-info ul {
+        list-style-type: disc;
+        margin: 0;
+        padding-left: 8px;
+      }
+
+      .goshare-info li {
+        font-size: 14.55px;
+        line-height: 1.55;
+        margin-bottom: 10px;
+        color: rgba(255, 255, 255, 0.95);
+        text-align: left;
+      }
+
+      .share-group-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: calc(100% - 40px);
+        margin: 15px auto;
+        padding: 7px 0;
+        background-color: #6fed9b;
+        border: 2px solid #b1f9cb;
+        border-radius: 9999px;
+        color: #0e121a;
+        font-family: "TT Norms Pro Bold", "Playfair Display", serif;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        transition: all 0.25s ease;
+      }
+
+      .share-group-btn:hover {
+        transform: scale(1.02);
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.3);
+      }
+
+      .plus-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border: 2px solid #0e121a;
+        border-radius: 50%;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      /* ✅ Navbar (always fixed) */
+      .nav-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100px; /* ⬆️ increased from 85px for a taller bar */
+        background: linear-gradient(
+          90deg,
+          rgba(17, 20, 31, 0.6) 0%,
+          rgba(27, 31, 46, 0.6) 50%,
+          rgba(43, 33, 66, 0.6) 100%
+        );
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        border-top-left-radius: 30px;
+        border-top-right-radius: 30px;
+        backdrop-filter: blur(25px) saturate(150%);
+        -webkit-backdrop-filter: blur(25px) saturate(150%);
+        padding-bottom: calc(
+          env(safe-area-inset-bottom) + 5px
+        ); /* ✅ extra safe inset space */
+        box-sizing: border-box;
+        z-index: 20;
+        font-family: "tt norms pro regular", "Playfair Display", serif;
+      }
+
+      .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start; /* ensures icons start at same height */
+        gap: 10px; /* keep text aligned */
+        color: #bcbec6;
+        font-size: 13px;
+        text-align: center;
+        text-decoration: none;
+        height: 70px; /* ⬅️ guarantees same total height for all */
+      }
+
+      .nav-item .nav-icon {
+        width: 32px; /* ✅ make icon bigger */
+        height: 32px; /* ✅ make icon bigger */
+        flex-shrink: 0; /* ✅ prevents icon from affecting text spacing */
+        object-fit: contain;
+        filter: brightness(0) saturate(100%) invert(85%) sepia(0%) saturate(0%)
+          hue-rotate(202deg) brightness(90%) contrast(86%);
+      }
+
+      .nav-item span {
+        font-size: inherit; /* ✅ text stays same */
+        line-height: 1; /* ✅ prevents vertical shifting */
+      }
+
+      .nav-icon-wrapper {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .nav-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+        opacity: 0.9;
+        vertical-align: middle; /* fixes baseline shift */
+      }
+
+      .nav-item svg {
+        width: 24px;
+        height: 24px;
+        opacity: 0.9;
+        stroke-width: 2;
+      }
+
+      .spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid transparent;
+        border-top-color: #57e0a5;
+        border-right-color: #57e0a5;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .loading-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        transition: opacity 3s ease;
+      }
+
+      .goshare-item {
+        margin-top: -6px; /* lift the whole block */
+      }
+
+      /* Optionally lift icon and text separately */
+      .goshare-item .nav-icon {
+        margin-bottom: 4px;
+        filter: brightness(0) saturate(100%) invert(84%) sepia(20%)
+          saturate(749%) hue-rotate(92deg) brightness(105%) contrast(97%); /* tighten spacing if needed */
+      }
+
+      .goshare-item span {
+        margin-top: -9px; /* lift label slightly */
+      }
+
+      /* Lift the Quotes icon + text upward */
+      .quotes-item {
+        margin-top: -16px; /* same lift as GoShare */
+      }
+
+      /* Optional: fine-tune icon + text inside */
+      .quotes-item .nav-icon {
+        width: 37px; /* same scale as your GoShare icon */
+        height: 37px;
+        margin-bottom: 4px;
+      }
+
+      .quotes-item span {
+        margin-top: -8px;
+      }
+
+      /* Lift the Home icon + label upward */
+      .home-item {
+        margin-top: -1px; /* same adjustment applied to GoShare & Quotes */
+      }
+
+      /* Icon sizing */
+      .home-item .nav-icon {
+        width: 26px; /* matches others */
+        height: 26px;
+        margin-bottom: 4px;
+
+        filter: brightness(0) saturate(100%) invert(85%) sepia(0%) saturate(0%)
+          hue-rotate(202deg) brightness(90%) contrast(86%);
+      }
+
+      /* Text fine-tuning */
+      .home-item span {
+        margin-top: -5px;
+      }
+
+      /* Lift Policies icon + text so it aligns perfectly */
+      .policies-item {
+        margin-top: -1px; /* same lift as Quotes & GoShare */
+      }
+
+      .policies-item .nav-icon {
+        width: 25px;
+        height: 25px;
+        margin-bottom: 4px;
+      }
+
+      .policies-item span {
+        margin-top: -3.5px;
+      }
+
+      .loading-overlay.fade-out {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      * {
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ✅ SCROLLABLE CONTENT -->
+    <div class="scroll-container">
+      <header class="app-header">
+        <div class="header-top-row">
+          <img src="./logo1.png" alt="GoShorty Logo" class="app-logo" />
+        </div>
+
+        <div class="sub-header">
+          <h2>
+            Create a sharing group with your friends &<br />family and share
+            your vehicles together.
+          </h2>
+        </div>
+      </header>
+
+      <div class="loading-overlay">
+        <div class="spinner"></div>
+      </div>
+
+      <div
+        id="button-loading-overlay"
+        class="loading-overlay"
+        style="display: none"
+      >
+        <div class="spinner"></div>
+      </div>
+
+      <img src="./banner2.png" alt="GoShare Group" class="goshare-banner" />
+
+      <div class="policy-card">
+        <div class="goshare-info">
+          <ul>
+            <li>Create a GoShare group with your friends & family</li>
+            <li>Each of you adds your vehicles to the group</li>
+            <li>
+              Everyone has access to the group’s vehicles to temporarily insure
+              with GoShorty
+            </li>
+            <li>Need a car or van for your trip? Use GoShare!</li>
+          </ul>
+        </div>
+      </div>
+
+      <button class="share-group-btn">
+        Start a New Share Group
+        <span class="plus-icon">+</span>
+      </button>
+    </div>
+
+    <!-- ✅ FIXED NAVBAR -->
+    <div class="nav-bar">
+      <div
+        class="nav-item home-item"
+        onclick="smoothNavigate(event, './index.html')"
+      >
+        <img src="./house.png" alt="Home" class="nav-icon" />
+        <span>Home</span>
+      </div>
+
+      <div
+        class="nav-item quotes-item"
+        onclick="smoothNavigate(event, './quotes.html')"
+      >
+        <img src="./car.png" alt="Quotes" class="nav-icon" />
+        <span>Quotes</span>
+      </div>
+
+      <div
+        class="nav-item policies-item"
+        onclick="smoothNavigate(event, './index1.html')"
+      >
+        <img src="./policies.png" alt="Policies" class="nav-icon" />
+        <span>Policies</span>
+      </div>
+
+      <div
+        class="nav-item goshare-item"
+        onclick="smoothNavigate(event, './goshare.html')"
+      >
+        <img src="./share2.png" alt="Share" class="nav-icon" />
+        <span>GoShare</span>
+      </div>
+
+      <div class="nav-item" onclick="smoothNavigate(event, './menu.html')">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          stroke="#bcbec6"
+          viewBox="0 0 24 24"
+        >
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+        <span>Menu</span>
+      </div>
+    </div>
+
+    <script>
+      window.addEventListener("load", () => {
+        document.body.classList.add("loaded");
+        const overlay = document.querySelector(".loading-overlay");
+        if (overlay) {
+          overlay.classList.add("fade-out");
+          setTimeout(() => overlay.remove(), 400);
+        }
+      });
+
+      function smoothNavigate(event, targetUrl) {
+        event.preventDefault();
+        document.body.classList.remove("loaded");
+        document.body.classList.add("page-exit");
+        setTimeout(() => {
+          window.location.href = targetUrl;
+        }, 200);
+      }
+
+      const shareBtn = document.querySelector(".share-group-btn");
+      const buttonLoader = document.getElementById("button-loading-overlay");
+
+      shareBtn.addEventListener("click", () => {
+        buttonLoader.style.display = "flex"; // show overlay
+        buttonLoader.style.opacity = "1";
+        buttonLoader.style.pointerEvents = "auto";
+
+        setTimeout(() => {
+          buttonLoader.style.opacity = "0"; // fade out
+          buttonLoader.style.pointerEvents = "none";
+          setTimeout(() => (buttonLoader.style.display = "none"), 500);
+        }, 20000); // 20 seconds
+      });
+    </script>
+  </body>
+</html>
